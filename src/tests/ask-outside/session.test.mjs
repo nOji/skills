@@ -9,6 +9,7 @@ import { english } from '../../skill-resources/ask-outside/app/language.mjs'
 import { create, manage, respond, publicView, pending } from '../../skill-resources/ask-outside/server/session.mjs'
 import { prepare, fileType, editable } from '../../skill-resources/ask-outside/server/files.mjs'
 import { deliver, idle, resolveT3 } from '../../skill-resources/ask-outside/server/runtime.mjs'
+import { needsLaunchd, jobFor } from '../../skill-resources/ask-outside/server/launchd.mjs'
 
 const examples = fileURLToPath(new URL('../../skill-resources/ask-outside/examples/',import.meta.url))
 const example = name => JSON.parse(fs.readFileSync(join(examples,name + '.json'),'utf8'))
@@ -173,6 +174,31 @@ test('the exact-copy package resolves local references and the browser module gr
     for (const [,dep] of source.matchAll(/from '(\.\/[^']+)'/g)) assert.ok(fs.statSync(join(root,'app',dep)).isFile())
   }
 })
+test('only Claude in T3 on macOS needs a separate job, including for manual sessions', () => {
+  const host = {CLAUDE_CODE_ENTRYPOINT:'t3-code',T3CODE_THREAD_ID:'thread'}
+  assert.equal(needsLaunchd('darwin',host),true)
+  for (const platform of ['linux','win32']) assert.equal(needsLaunchd(platform,host),false)
+  for (const env of [{},{T3CODE_THREAD_ID:'thread'},{CLAUDE_CODE_ENTRYPOINT:'cli'},
+    {...host,CLAUDE_CODE_ENTRYPOINT:'cli'},{...host,T3CODE_THREAD_ID:''}])
+    assert.equal(needsLaunchd('darwin',env),false)
+})
+
+test('each macOS job has its own cleanup target and passes paths as literal arguments', () => {
+  const env = {PATH:'/bin',T3CODE_CLI_PATH:'/Tools/T3 Code/t3',CLAUDE_CODE_MESSAGING_TOKEN:'private'}
+  const file = '/User Files/garden $1/serve.mjs'
+  const exe = '/Tools & Apps/cloudflared'
+  const job = jobFor('a','gui/501',file,exe,env)
+  const local = jobFor('b','gui/501',file,null,env)
+  assert.notEqual(job.Label,local.Label)
+  assert.equal(job.RunAtLoad,true)
+  assert.ok(!job.KeepAlive)
+  assert.equal(job.EnvironmentVariables.T3CODE_CLI_PATH,env.T3CODE_CLI_PATH)
+  assert.ok(!JSON.stringify(job).includes('private'))
+  assert.deepEqual(job.ProgramArguments.slice(3),['gui/501/'+job.Label,process.execPath,file,'a','--launchd',exe])
+  assert.equal(local.ProgramArguments.at(-1),'')
+  assert.equal(local.ProgramArguments[2],job.ProgramArguments[2])
+})
+
 test('resolve a host-supplied executable before trying PATH and reject invalid hints', () => {
   assert.equal(resolveT3(process.execPath,examples),process.execPath)
   assert.equal(resolveT3(examples,examples),'t3')

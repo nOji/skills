@@ -185,7 +185,7 @@ for (const sig of ['SIGINT','SIGTERM']) process.on(sig, () => shutdown(s.phase =
 function expire() {
   if (Date.now() >= s.expires) shutdown(s.phase === 'complete' || (!s.submissions.length && !pending(s).length))
 }
-process.once('message', async ({exe,localOnly}) => {
+async function start({exe,localOnly}) {
   try {
     await ready
     const address = 'http://127.0.0.1:' + web.address().port
@@ -202,9 +202,17 @@ process.once('message', async ({exe,localOnly}) => {
     const url = publicURL + '/#' + secret
     save(dir,'access',{port:local.address().port,control,url,pid:process.pid})
     expiry = setInterval(expire,1000)
-    process.send({...summary(s), url}, () => process.disconnect())
+    if (process.send) process.send({...summary(s), url}, () => process.disconnect())
   } catch(e) {
+    if (process.argv[3] === '--launchd') {
+      save(dir,'failure',{error:e.message})
+      return shutdown(false)
+    }
     if (process.connected) process.send({ error:e.message })
     await shutdown(true)
   }
-})
+}
+if (process.argv[3] === '--launchd') {
+  const exe = process.argv[4]
+  await start({exe,localOnly:!exe})
+} else process.once('message',start)

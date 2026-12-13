@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { home, sessions, dirFor, save, load, ensure, random, prepare, writeAssets, editable } from '../server/files.mjs'
 import { summary, create } from '../server/session.mjs'
 import { cloudflared, detect } from '../server/runtime.mjs'
+import { launchJob, needsLaunchd } from '../server/launchd.mjs'
 
 process.umask(0o077)
 const args = process.argv.slice(2)
@@ -51,6 +52,7 @@ async function binding() {
 }
 async function launch(dir,exe) {
   const file = fileURLToPath(new URL('../server/serve.mjs',import.meta.url))
+  if (needsLaunchd()) return launchJob(dir,file,exe,inspect)
   const child = fork(file,[dir.split(/[\\/]/).pop()],{
     cwd:home, detached:true, windowsHide:true, execArgv:[], stdio:['ignore','ignore','ignore','ipc']
   })

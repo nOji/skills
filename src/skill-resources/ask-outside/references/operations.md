@@ -27,6 +27,14 @@ The macOS archive requires `tar`.
 Report installation, network, blocked background execution or tunnel failures explicitly.
 Do not claim a public link from a local-only run.
 
+On macOS, Claude in T3 can lose even detached child processes when its turn ends.
+The CLI detects this host from `CLAUDE_CODE_ENTRYPOINT=t3-code` and a nonempty `T3CODE_THREAD_ID`, including in manual mode.
+It starts one temporary `launchd` job per questionnaire in the logged-in user's desktop session and checks the local server before returning the link.
+The job unregisters when the server exits and installs no login item.
+If macOS blocks startup, report the error and keep the deck for retry in an authorized environment.
+Do not substitute a shell background task or change the notification mode to work around a blocked launch.
+Other hosts use the detached Node launcher.
+
 Give the owner the complete returned URL with its `#` fragment.
 The fragment is the invitation secret.
 Use a trusted private channel to share it.
