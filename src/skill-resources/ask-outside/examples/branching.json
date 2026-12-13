@@ -1,0 +1,31 @@
+{
+  "title": "Late cancellations",
+  "intro": "A customer cancels a workshop two hours before it starts. There’s usually no time to offer the place to someone else.",
+  "questions": [
+    {
+      "id": "refund",
+      "prompt": "Should we return any of the booking fee for same-day cancellations?",
+      "kind": "single",
+      "options": [
+        "All of it",
+        "Part of it",
+        "None of it"
+      ]
+    },
+    {
+      "id": "amount",
+      "when": {
+        "id": "refund",
+        "equals": "Part of it"
+      },
+      "prompt": "What percentage of the fee should we return?",
+      "kind": "percent",
+      "step": 1
+    },
+    {
+      "id": "exceptions",
+      "prompt": "Which circumstances, if any, deserve an exception?",
+      "kind": "text"
+    }
+  ]
+}

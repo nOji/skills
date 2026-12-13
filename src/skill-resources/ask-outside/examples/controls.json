@@ -1,0 +1,78 @@
+{
+  "title": "Planning the workshop",
+  "intro": "We’re holding a workshop for our volunteers. These answers will help us book a venue and plan the agenda.",
+  "questions": [
+    {
+      "id": "size",
+      "kind": "number",
+      "prompt": "How many people should the room seat?",
+      "min": 1,
+      "step": 1
+    },
+    {
+      "id": "budget",
+      "kind": "currency",
+      "prompt": "What’s the maximum room hire budget?",
+      "unit": "USD",
+      "min": 0
+    },
+    {
+      "id": "date",
+      "kind": "date",
+      "prompt": "What day would you prefer?"
+    },
+    {
+      "id": "length",
+      "kind": "range",
+      "prompt": "What is the shortest and longest practical session?",
+      "min": 15,
+      "max": 480,
+      "unit": "minutes"
+    },
+    {
+      "id": "priority",
+      "kind": "ranking",
+      "prompt": "Which sessions should get the most time?",
+      "options": [
+        "Hands-on practice",
+        "Orientation",
+        "Team introductions"
+      ]
+    },
+    {
+      "id": "rating",
+      "kind": "rating",
+      "prompt": "How important is catering?",
+      "context": "1 means optional. 5 means essential."
+    },
+    {
+      "id": "venue",
+      "kind": "matrix",
+      "prompt": "What do you need at the venue?",
+      "rows": [
+        "Projector",
+        "Microphones",
+        "Breakout rooms"
+      ],
+      "options": [
+        "Essential",
+        "Nice to have",
+        "Skip"
+      ]
+    },
+    {
+      "id": "address",
+      "kind": "fields",
+      "prompt": "Where should attendees meet?",
+      "fields": [
+        "Building",
+        "Room"
+      ]
+    },
+    {
+      "id": "file",
+      "kind": "files",
+      "prompt": "Can you share a seating plan?"
+    }
+  ]
+}

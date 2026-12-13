@@ -23,13 +23,30 @@ rg --files --hidden --no-ignore -g '*.md' src/skill-definitions
 Read each definition and validate YAML frontmatter, unique `name` and agreement with the filename stem.
 Report invalid or ambiguous inputs without silently excluding or renaming them.
 Build a temporary inventory of source paths, canonical names, required modules, companion files, output directories and freshness decisions.
+Include any matching `src/skill-resources/<name>/` tree as an input to that definition.
 Only this inventory determines public names, including new skills without prior output.
 Keep maintainer skills outside public discovery.
 
 ## 2. Compose each standalone package
 
 Read all canonical inputs completely before comparing or generating.
-Derive requirements from each definition's references, roles and completion rules, including optional and fallback paths.
+
+### Exact-copy packages
+
+**Publish `ask-outside` unchanged.**
+Copy `src/skill-definitions/ask-outside.md` byte-for-byte to `skills/ask-outside/SKILL.md`, including its explicit-invocation frontmatter.
+Copy the contents of `src/skill-resources/ask-outside/` recursively into that same package root, preserving paths, bytes, executable bits and binary assets.
+Copy `src/explicit-only.openai.yaml` unchanged to `agents/openai.yaml`.
+These are its complete inputs.
+Never rewrite, reformat, compose, inject modules or add harness references, parent guides, delegation rules or the review protocol, even during forced regeneration.
+Its local server, CLI and optional T3 notifications do not delegate to child agents.
+Ignore developer tests in `src/tests/` and never include caches, session data, downloaded tools or local secrets.
+Reject symlinks, path collisions or unexpected runtime artifacts in canonical resources before copying.
+Only copy resources declared by the canonical inventory.
+
+### Composed packages
+
+For the remaining skills, derive requirements from each definition's references, roles and completion rules, including optional and fallback paths.
 Include transitive dependencies.
 
 | Condition | Required contents of `skills/<name>/` |
@@ -60,11 +77,14 @@ Compare each package against its required files, complete semantics and isolatio
 
 Generate missing packages and refresh only semantic, structural, composition or isolation drift, stale copies or explicitly forced outputs.
 Leave aligned output byte-for-byte unchanged unless forced.
-Formatting alone, unrelated documentation and release invocation do not justify rewriting.
+For exact-copy packages, any missing, extra or byte-different file, including a formatting difference, is drift.
+For composed packages, formatting alone does not justify rewriting.
+Unrelated documentation and release invocation alone never justify rewriting.
 
 ## 4. Generate
 
-Compose affected packages under their canonical names using existing output for continuity and canonical sources as authority.
+Apply the exact-copy or composition rules above under each affected canonical name.
+Use existing output for continuity only in composed packages, with canonical sources authoritative.
 Preserve command examples, permissions, prompt boundaries, ownership and completion rules.
 Keep only the files specified by each package's composition.
 Remove stale outputs, redundant modules, source commentary, temporary files and symlinks after confirming ownership through Git status and history.
@@ -76,13 +96,18 @@ Do not modify canonical sources during preparation without separate authorizatio
 For **every** package, including unchanged ones, copy just its directory to a clean temporary location outside the checkout without following symlinks.
 Assess that copy with no repository files, sibling skills or globally installed skills assumed.
 Check identity, exact companion copies, module completeness and uniqueness, local links and anchors.
-Verify that `SKILL.md` names required companion files without embedding harness CLI commands or local run-storage mechanics.
+For composed packages verify that `SKILL.md` names required companion files without embedding harness CLI commands or local run-storage mechanics.
 Reject symlinks, package references escaping the directory and required external skill or source lookups.
 Distinguish optional invocation examples and documentation citations from required files.
 Trace each workflow from entry through completion, including failure recovery and fallbacks.
 For each delegated role verify that the standalone route supplies all necessary instructions in the prompt without assuming the child has any skill installed.
 Perform this inspection without launching children.
-Remove temporary copies afterward.
+
+For `ask-outside`, compare the complete relative path set and file bytes against the exact-copy inputs, including the invocation policy and images.
+Check for executable-bit drift, missing resources and accidental extra modules.
+Verify that automatic invocation is disabled where supported and that the standalone workflow works without T3 or sibling skills.
+Run `node scripts/ask.mjs validate` with each bundled JSON example from the isolated copy.
+This check must not create sessions, start servers, download software or send notifications.
 
 For delegating skills check runtime ordering, parent and child instruction placement, explicit harness and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
 For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both session modes where supported and explicit handling of host restrictions.
@@ -95,6 +120,8 @@ Check each definition's own invariants, including these current examples:
 - `delegate-ui` preserves parent-owned prerequisites, one batched handoff, child design autonomy and functional review of the integrated feature.
 
 Run an available Agent Skills validator on every public package and this skill when modified.
+If a validator rejects a host-specific frontmatter extension such as `disable-model-invocation`, report the diagnostic and retain the exact source.
+Remove temporary copies after completing all isolated checks.
 When online, run `npx skills@latest add . --list` from the repository.
 Compare both generated and discovered name sets with the inventory and report missing or extra names.
 Code checks cannot substitute for distribution checks.
