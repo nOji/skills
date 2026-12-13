@@ -5,64 +5,32 @@ description: Obtain an independent review of a plan, diff, or task output from C
 
 # Resolve an independent review
 
-You are the author and the reviewer's counterpart.
-The child reviewer reports findings; you own fixes.
-Use the **mutual-agreement loop** in the [review protocol](#review-protocol).
+You are the author and own fixes.
+Use the [review protocol](#review-protocol) and its [mutual-agreement loop](#mutual-agreement-loop) with a child reviewer.
 
-Before running a child, choose its runtime in the [child runtime](#child-runtime) section and follow the [delegation rules](#delegation-rules).
+## 1. Configure before studying
 
-## 1. Configure the reviewer
-
-Before studying the review subject, discover available harnesses and models using the selected runtime.
-Reuse choices and authorization already supplied by the user or an orchestrator acting on the user's approved plan.
-Do not repeat a model menu, permission question, or review-scope question that has already been answered.
-
-Require the user's explicit selections under the delegation rules before launching the reviewer.
-
-Settle review continuity as the review protocol describes.
-Keep the chosen reviewer settings, review continuity, and full host access across all rounds.
-If this skill was delegated, return genuinely missing user decisions to the coordinator rather than waiting for interactive input inside a headless run.
+Choose the [child runtime](#child-runtime) and discover reviewers before studying the subject.
+Settle missing reviewer settings and continuity together under the [delegation rules](#delegation-rules) and review protocol.
+Honor any approved orchestration decisions and return missing choices to the coordinator when delegated.
 
 ## 2. Brief and launch
 
-If the user names a subject, use it.
-Otherwise review the current conversation's work, including relevant committed and uncommitted changes.
-Reconstruct the goal and file list from existing context and cheap Git metadata; do not pre-read the code to seed the review.
+Use the named subject or, by default, this conversation's work including relevant committed and uncommitted changes.
+Reconstruct the goal and file list from context and cheap Git metadata without pre-reading code to seed the review.
 
-Build the brief from the shared review protocol.
-Include the original implementor's completion report when this review follows delegated implementation.
-Use the delegation rules' minimal-prompt rule; do not repeat default instructions or ask for routine output the reviewer already knows to provide.
+Build the protocol's review brief, including any original implementor report.
+Record the ownership boundary and pre-review baseline.
+Launch the reviewer in normal mode with the no-repair instructions.
 
-Capture a pre-review content baseline and the task's ownership boundary.
-In parallel work, retain the coordinator's ownership and shared-resource constraints.
-Launch the reviewer with normal evidence-gathering capabilities and the protocol's no-repair instructions.
-Do not use plan mode.
+## 3. Resolve and report
 
-## 3. Exchange evidence and fixes
+Wait for exit, read the final response and check for unintended reviewer edits.
+Now inspect the work and run the mutual-agreement loop through final-state review.
+Apply the protocol's ownership rules throughout, including serialized staging.
 
-Wait for the reviewer run to finish, then read its final response.
-Check that it did not alter the reviewed work, accounting for expected concurrent changes.
-Now inspect the relevant files, verify each finding, and respond as confirmed, rejected, or a judgment call.
+Report the reviewer, checks by each participant and any staging alongside the protocol's required close-out.
+Follow the user's commit-message convention for remediation and commit only when authorized.
 
-Maintain the shared ledger.
-Make accepted fixes, log all changes, and send the ledger, fixes, rebuttals, and judgment calls to the reviewer according to the selected review continuity.
-Require an explicit disposition for every open item and a review of the affected final state.
-Every remediation edit requires another review.
-
-Use the shared ownership and staging rules.
-When other tasks are active, do not stage or commit without the coordinator's serialized turn.
-Continue autonomously until the mutual-agreement completion conditions hold or a user decision is required.
-
-## 4. Close out or return to the coordinator
-
-Before claiming resolution, check every ledger item and confirm the reviewer saw the final changes.
-A clean first review that you verified and accepted closes immediately.
-A review with unverified fixes or unanswered rebuttals remains open.
-
-Report the reviewer, final verdict, ledger, fixes, accepted rebuttals, checks performed by each participant, and remaining limitations.
-Reference the final response using the selected runtime's run record and mention any staging.
-Follow the user's commit-message convention for remediation; commit only when authorized.
-
-When invoked by an orchestrator, return that report to it.
-Keep the task in review until both participants have agreed, and leave orchestration tracking and commit timing to the approved schedule.
-On process failure, use the delegation rules' failure and recovery rules and preserve the sessions and completed work.
+When delegated, return the report to the orchestrator.
+Keep the task in review until both participants agree and leave tracking and commit timing to the approved schedule.

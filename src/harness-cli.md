@@ -1,13 +1,9 @@
 # Harness CLI reference
 
-Launch, continuation, local run records, output-extraction, and CLI-failure commands for Codex and Claude Code child processes.
-Use this file only when the skill selected harness CLIs as its child runtime.
-The skill's embedded delegation rules still govern selection, access, prompts, ownership, sessions, and recovery; this file adds the CLI mechanics.
-Parent-specific process tools belong in the adjacent parent guides.
-
-Checked against official documentation and local CLI help on 2026-09-06: Codex 0.153.4 and Claude Code 2.1.246.
-This is not a claim that every model, account, integration, or command combination was exercised.
-Use the installed CLI's help and current catalog when a version differs; never invent flags or model IDs.
+Use only in harness CLI mode alongside the embedded delegation rules and applicable parent guide.
+Checked against documentation and CLI help on 2026-09-06 for Codex 0.153.4 and Claude Code 2.1.246, without exhaustive execution coverage.
+For other versions consult installed help and current catalogs.
+Never invent flags or model IDs.
 
 ## 1. Discover and select
 
@@ -19,8 +15,7 @@ command -v codex
 command -v claude
 ```
 
-Treat each returned path independently; a missing executable does not invalidate the other candidates.
-Check available models and authentication without printing credentials or full configuration.
+Check each executable independently for models and authentication without exposing credentials or full configuration.
 
 For Codex, filter the catalog before it enters the parent context:
 
@@ -35,31 +30,28 @@ codex debug models | jq -r '
 '
 ```
 
-Never print the raw catalog: it includes model prompts.
-A successful listing does not establish remaining execution quota.
+Never print the raw Codex catalog because it contains model prompts.
 
-For Claude, `claude auth status` checks authentication.
-Use the installed CLI's supported aliases and the [model configuration reference](https://code.claude.com/docs/en/model-config), accounting for known account or configured restrictions.
-Claude does not document a general `--list-models` equivalent.
-Do not present a model's prose response to `/model` as an authoritative account catalog.
+For Claude check `claude auth status`, supported aliases, [model configuration](https://code.claude.com/docs/en/model-config) and known account restrictions.
+Claude documents no general `--list-models` equivalent.
+A prose response to `/model` cannot establish account availability.
 
 | Harness | Model and effort | Speed |
 | --- | --- | --- |
-| Codex | `-m <id>`, `-c 'model_reasoning_effort="<effort>"'` | Fast uses `-c 'service_tier="priority"'` when the catalog supports it; normal uses the configured standard setting |
+| Codex | `-m <id>`, `-c 'model_reasoning_effort="<effort>"'` | Normal uses the configured standard setting, fast uses `-c 'service_tier="priority"'` when supported |
 | Claude Code | `--model <alias-or-id>`, `--effort <supported-level>` | Supported Opus models can use `--settings '{"fastMode":true}'` |
 
 Omit effort flags for models that do not support them.
 If an explicit normal-speed choice conflicts with saved fast-mode settings, resolve that per-run setting before launch rather than silently retaining fast mode.
-Claude fast mode requires supported account access and may use separately billed usage credits; offer it only with that distinction clear.
+Claude fast mode requires supported account access and may use separately billed usage credits.
+Explain that distinction when offering it.
 See [Claude fast mode](https://code.claude.com/docs/en/fast-mode).
 
 ## 2. Full-access CLI settings
 
-There are two boundaries: where the parent starts the CLI, and where the child executes its tools.
-The parent must use its approved host execution facility.
-Disabling the child's sandbox cannot escape an outer sandbox.
-Likewise, starting the CLI on the host does not remove a sandbox selected by the child's flags.
-Codex's `workspace-write` profile therefore must not be the default for these full-access workflows.
+Use both the parent's approved host facility and the authorized child flags.
+Each sandbox applies independently.
+Never default to Codex's `workspace-write` for full-access tasks.
 See [Codex non-interactive execution](https://learn.chatgpt.com/docs/non-interactive-mode) and [permissions](https://learn.chatgpt.com/docs/permissions).
 
 | Child | Full-access launch settings |
@@ -71,10 +63,11 @@ Claude's permission mode and Bash sandbox are separate controls.
 These options do not override explicit administrative restrictions or create missing credentials.
 See [Claude permissions](https://code.claude.com/docs/en/permissions) and [Claude sandboxing](https://code.claude.com/docs/en/sandboxing).
 
-Start the CLI in the task's working directory; when the delegation rules assign a worktree, use its absolute path as `agent_workspace` for every launch and continuation.
-Do not use `env -i`, an artificial home/config directory, `--ignore-user-config`, `--ignore-rules`, `--bare`, `--safe-mode`, `--strict-mcp-config`, or tool allowlists to simplify delegation.
-Do not pass flags that disable skills, session persistence, or otherwise remove normal capabilities.
-Merge necessary per-run settings without discarding unrelated settings.
+Set `agent_workspace` to the actual task directory, using the assigned worktree's absolute path for every round.
+Merge per-run settings without discarding unrelated settings or disabling normal capabilities.
+Do not simplify delegation with `env -i`, artificial home/config directories, `--ignore-user-config`, `--ignore-rules`, `--bare`, `--safe-mode`, `--strict-mcp-config` or tool allowlists.
+Never disable skills, session persistence or other normal capabilities.
+
 See [Claude headless context loading](https://code.claude.com/docs/en/headless) and [Codex instruction discovery](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
 
 ## 3. Skill invocation in CLI prompts
@@ -100,40 +93,33 @@ test -z "$(git ls-files -- .agent-runs)" || {
 mkdir -p .agent-runs
 ```
 
-This changes local Git metadata, not tracked `.gitignore`.
-If the directory is not a Git working tree or run artifacts cannot be kept untracked, stop before launching.
-Store run artifacts under `.agent-runs/` rather than in `/tmp`.
-Keep nested review artifacts distinct.
+Use only locally ignored `.agent-runs/` for artifacts.
+Leave tracked `.gitignore` unchanged and never store runs in `/tmp`.
+Stop before launch outside a Git working tree or if artifacts cannot remain untracked.
+Store ownership baselines here, plus orchestration tracking when no location exists.
+Save `git diff --cached --binary HEAD` and `git diff --binary` separately alongside the untracked manifest and restorable content.
+Compare an unborn index against the empty tree.
 
-Store the delegation rules' ownership baselines here:
-save `git diff --cached --binary HEAD` and `git diff --binary` as separate files, plus the NUL-safe untracked-file manifest and content needed for safe restoration.
-For an unborn repository, use the index-versus-empty-tree baseline instead of `HEAD`.
-Use this directory for an orchestration record when there is no established tracking location.
+Use unique stems per task, role and nested review, e.g. `.agent-runs/<task>-<role>`.
+Create new `-r1.log` and `-r1.response.md` files per round, incrementing the round number.
+Keep each exact session ID in a stable one-line `.session` file.
+Fresh rounds use new files such as `-r2.session` without overwriting earlier IDs.
 
-Give each task and role a unique stem, such as `.agent-runs/<task>-<role>`.
-Use `.agent-runs/<task>-<role>-r1.log` and `...-r1.response.md`, with new log and response files for every round.
-Store each session's exact ID in its own one-line session file.
-A continued session keeps one stable `.agent-runs/<task>-<role>.session` file.
-A fresh session for a later round writes a new round-specific file, such as `.agent-runs/<task>-<role>-r2.session`, and never overwrites an earlier session file.
-
-The parent reads only the final response after exit and the one-line session file when continuing.
-Never read or print the streamed log, including for progress or failure diagnosis.
-Only mechanical post-exit extraction of final output, session metadata, or bounded errors may consume it, with output redirected to files.
+Only mechanical post-exit extraction to files may consume streamed logs for final output, session metadata or bounded diagnostics.
+Never inspect or print transcripts.
+Read the final response after exit and the session file for continuation.
 
 ## 5. Launch, continue, or start fresh
 
-Use the parent's managed asynchronous process facility and retain its handle.
-Keep the shell block attached to that facility; do not add `&`, `nohup`, or an unmanaged detached process.
-If the parent cannot manage the process lifetime, report that limitation.
-Wait on the handle until exit; use it for lifecycle checks and cancellation.
+Use a managed asynchronous handle for waiting until exit, lifecycle checks and cancellation.
+Report inability to manage process lifetime.
+Keep invocation, post-exit extraction and exit-status propagation together in one attached Bash-compatible block without `&`, `nohup` or detaching.
 
-In the examples, set `agent_model`, `agent_effort`, `agent_workspace`, `agent_log`, `agent_response`, and `agent_session` to the chosen values and task-local paths.
-Set the command tool's working directory to `agent_workspace`.
-The snippets use Bash-compatible shell syntax.
-Include the invocation, its post-exit extraction, and exit-status propagation in the same managed shell block.
-For every continuation, require a nonempty saved session file and read its exact ID into `agent_session_id`.
-For a fresh session, use the launch form with a new session file and a self-contained brief; never add a resume or session flag.
-For Claude, define `agent_finish_json_round` from the finalizer section inside that shell block before the invocation.
+Set `agent_model`, supported `agent_effort`, `agent_workspace`, `agent_log`, `agent_response` and `agent_session` for the round.
+Run in `agent_workspace`.
+For continuation require a nonempty saved session file and read its exact ID into `agent_session_id`.
+For fresh sessions launch with a new session file and self-contained brief without resume or session flags.
+For Claude, define `agent_finish_json_round` from the finalizer section inside that same managed shell block before invoking the CLI.
 
 ### Codex
 
@@ -179,7 +165,8 @@ exit "$agent_exit"
 
 Repeat the selected speed setting too.
 All flags precede the session ID.
-Do not add `--sandbox` to `exec resume`; the full-access flag above is supported on both forms.
+Do not add `--sandbox` to `exec resume`.
+The full-access flag above is supported on both forms.
 
 ### Claude Code
 
@@ -201,14 +188,13 @@ Omit `--effort` for unsupported models.
 If speed was explicitly chosen, merge `"fastMode":true` or `"fastMode":false` into that same settings object as appropriate.
 For resume, add `--resume "$agent_session_id"` after `-p`, retaining all other settings and using new round files.
 Never disable session persistence.
-The working directory controls normal project discovery; `--add-dir` only adds other directories when needed.
+The working directory controls normal project discovery.
+`--add-dir` only adds other directories when needed.
 See [Claude CLI flags](https://code.claude.com/docs/en/cli-reference).
 
 ### JSON finalizer for Claude
 
-Define this shell function before the Claude invocation and call it only after that CLI exits.
-It is a local shell helper, not an installed command.
-It extracts the terminal report and session metadata without exposing the transcript:
+Call this local helper only after Claude exits to extract its terminal report and session metadata.
 
 ```bash
 agent_finish_json_round() {
@@ -233,13 +219,11 @@ fi
 }
 ```
 
-A `FAILED` header is a failed run even if the CLI exited zero.
-A successful process report can still describe a blocked or incomplete task; inspect its meaning.
-Claude's terminal result is its final report.
-
-Never replace a saved session ID with a different returned ID.
-Use that exact task-local ID for every continuation; never use `--last`, `--continue`, file modification order, or the parent's session ID.
-If no exact ID can be recovered from this task's own structured metadata, report that fact rather than guessing.
+A `FAILED` header overrides a zero exit status.
+Read Claude's terminal result for task outcome.
+Resume only the exact saved ID.
+Never overwrite it with another ID or use `--last`, `--continue`, file order or the parent's session.
+Report missing IDs under the delegation rules.
 
 ## 6. CLI failure diagnostics
 
@@ -259,9 +243,8 @@ jq -Rsr '
 ' "$agent_log" > "$agent_response" 2>/dev/null
 ```
 
-Keep an existing final report intact when it is useful; use a separate round-specific failure-response path in that case.
-For a startup failure with no structured agent events, a bounded file-to-file extraction of the CLI's plain error is also acceptable.
-If no diagnostic is available, report the exit status and missing diagnostic.
-Do not inspect or tail the transcript.
-For a parent tool that prematurely ended the process, retry once through its proper managed asynchronous facility.
-Follow the delegation rules for the remaining recovery and reporting steps.
+Choose a separate round-specific failure path to preserve useful reports.
+For startup failures without structured events, allow bounded file-to-file extraction of plain CLI errors.
+Report exit status if no diagnostic exists.
+
+Follow the delegation rules for recovery and reporting.

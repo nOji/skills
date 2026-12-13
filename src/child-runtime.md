@@ -1,40 +1,40 @@
 # Child runtime
 
-Choose exactly one runtime before discovering or launching any child.
-
-Check whether you can call an `orchestrator_capabilities` tool.
-Its name may carry an MCP server prefix, such as `mcp__t3-code__orchestrator_capabilities` or `mcp__t3_code__orchestrator_capabilities`.
-It may be listed only as a deferred or lazily loaded tool; load its schema and make one direct call before concluding it is absent.
-If the call succeeds, use **orchestrator tools**.
-Otherwise use **harness CLIs**.
-Keep the chosen runtime for the whole task, including continuations and nested reviews you launch.
+Before child discovery or launch, look up `orchestrator_capabilities`, including deferred tools and MCP prefixes such as `mcp__t3-code__` or `mcp__t3_code__`.
+Load its schema and attempt one direct call before concluding it is absent.
+Use orchestrator tools on success, otherwise harness CLIs.
+Keep that runtime for all launches, continuations and nested reviews you run.
 
 ## Orchestrator tools
 
-Use the tools that accompany `orchestrator_capabilities`, with the same name prefix.
-Do not read the adjacent `harness-cli.md`, `codex.md`, or `claude.md`; they apply only to harness CLIs.
+Reuse the successful discovery response.
+Offer only listed provider instances, models, options and runtime modes.
+Use the corresponding tools from the same server under the host's routing and lifecycle rules.
+Skip `harness-cli.md`, `codex.md` and `claude.md`.
 
 | Operation | Tool use |
 | --- | --- |
-| Discover | Call `orchestrator_capabilities`; offer only its listed provider instances, models, model options, and runtime modes as harness, model, effort, and speed choices |
-| Launch a session | `delegate_task` with the selected provider instance, model, and options as `target`, `mode: "async"`, a fitting `role`, the minimal task prompt, and a `clientRequestId` unique to this launch and stable across its retries |
-| Continue a session | `t3_thread_send` to the session's `childThreadId` with a new `clientRequestId`; it returns the round's own `taskId` |
-| Start a fresh session | A new `delegate_task` with a self-contained brief and the same selected settings |
-| Wait | End the turn or idle until a completion notification arrives; call `task_status` only when the result is needed mid-turn |
-| Read the result | `task_status`; its `summary` is the round's final response |
-| Cancel | `task_cancel` with the round's `taskId` |
+| New or fresh session | `delegate_task` with selected provider instance, model and options in `target`, `mode: "async"`, appropriate `role` and a self-contained minimal brief |
+| Continue where permitted | `t3_thread_send` to the recorded `childThreadId` with the follow-up |
+| Wait | Follow the returned `next` instruction and await completion notifications without polling |
+| Result | Once settled, read the round's `summary` from `task_status` by `taskId` |
+| Cancel | `task_cancel` by `taskId` |
 
-Request `runtimeMode: "full-access"` when full access is authorized and the target lists it; otherwise report the narrower available mode before launching.
-Record each session's `childThreadId` as its session identifier and each round's `taskId` as that round's handle.
-Read each round's `summary` directly from `task_status` and use the recorded `childThreadId` and that round's `taskId` to reference the conversation and result.
-Use the tool-managed threads and task results as run records; do not create local run directories or export conversations, summaries, session metadata, or diagnostics to separate files.
-Treat a failed task, a provider error in its summary, or a missing summary as a process failure.
-A completed task with pending child runs is not finished until those runs settle.
+Request `runtimeMode: "full-access"` when authorized and listed, otherwise report the narrower mode before launch.
+Give each launch or continuation a unique `clientRequestId` stable across retries.
+Record each session's `childThreadId` and each round's own `taskId` for conversation and result references.
+Use only tool-managed run records.
+Never create local run directories or export conversations, summaries, metadata or diagnostics.
+Pending child runs delay completion.
+A failed task, provider error in the summary or missing final summary constitutes process failure.
 
-When a workflow continues the same session, use `t3_thread_send`, even for a review round; follow this workflow's continuity choice rather than any general default to start a new task per round.
+Check host restrictions before offering session continuity.
+If the host requires a new `delegate_task` for every review or re-check, only fresh reviewer rounds are available.
+If a requested mode or route is unavailable, explain the conflict and obtain a supported choice before launching the affected work.
+Never silently change continuity, substitute a new author or bypass restrictions by switching runtimes.
 
 ## Harness CLIs
 
-Read the adjacent `harness-cli.md` completely before running a child.
-Read only the adjacent guide matching the parent that loaded this skill: Codex reads `codex.md` and Claude Code reads `claude.md`.
-For another parent, use its native managed asynchronous process facility.
+Read the adjacent `harness-cli.md` completely before running children.
+Read only the adjacent parent guide matching the agent loading this skill, `codex.md` for Codex or `claude.md` for Claude Code.
+Other parents use their native managed asynchronous process facility without either guide.

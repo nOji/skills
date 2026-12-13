@@ -1,133 +1,103 @@
 # Delegation rules
 
-Shared selection, access, prompt, ownership, session, and failure rules for every child agent, whichever runtime launches it.
-The [child runtime](#child-runtime) section decides how children are discovered, launched, continued, and cancelled.
+Apply these rules across both [child runtime](#child-runtime) options, including continuations and nested delegation.
 
 ## 1. Select children
 
-Retain actual discovery errors and mark unavailable harnesses with a short reason.
-Authentication and catalogs do not guarantee quota or model access; handle execution failures when they occur.
+Retain discovery errors and briefly explain unavailable harnesses.
+Authentication and catalog access cannot establish execution quota or model access.
 
-Present a compact menu only for choices still missing.
-Show display names, one line per harness, and ask for the model, supported effort, and available speed choice.
-Shortlist large model families rather than printing every variant.
-Require explicit user choices for the harness and model, plus effort and speed wherever supported.
-Do not supply default recommendations or select missing values on the user's behalf, including from saved CLI settings.
-Reuse choices the user already supplied; ask only for missing supported choices and wait for them before launching a child.
-Treat selections supplied through an approved orchestration prompt as already answered.
-If delegated, return missing user decisions to the coordinator instead of waiting for interactive input inside a headless run.
-Do not switch harness, model, effort, or requested speed on your own.
-If runtime metadata reports a substituted model, surface it rather than attributing the work to the requested model.
+Require explicit harness and model selections plus effort and speed wherever supported.
+Reuse choices supplied by the user or an approved orchestration plan.
+Ask only for missing choices and wait before launch.
+Use a compact menu with display names, one line per harness, shortlisting large model families.
+Never recommend defaults, infer choices from saved settings or switch selections independently.
+If delegated, return missing decisions to the coordinator instead of waiting for interactive input.
+Report any model substitution revealed by runtime metadata.
 
 ## 2. Preserve normal capabilities
 
-Use full host access for the authorized task, including local services, Docker, networking, continuations, and nested reviews.
-Carry existing authorization forward; do not insert another approval question at every launch or review round.
-Honor a user-requested restriction and any enforced host or organization policy.
+Carry authorized full host access through all rounds and nested reviews, including local services, Docker and networking, without repeated approval questions.
+Honor user restrictions and enforced host or organization policy.
 
-Start each child in the task's actual working directory with the normal user identity, environment, login, settings, skills, plugins, and configured integrations.
-When the parent is instructed to work in a Git worktree, whether selecting an existing one or creating one, resolve that worktree's absolute path before delegating and use it for every child launch and continuation.
-Explicitly tell each child, including implementors and reviewers, to work in that worktree and pass its absolute path in the task prompt.
-Require children to carry the same worktree path and instruction forward to any agents they summon, including nested reviews, unless the user explicitly assigns a different worktree to that task.
+Use the actual task directory.
+For an assigned Git worktree, resolve its absolute path before delegation, launch and resume there, and include that absolute path and worktree instruction in every child prompt.
+Require children to forward that path and instruction recursively unless the user assigns another worktree.
 
-Keep each child's default system prompt, memory, context, and compaction behavior unless the user chose an override.
-Do not remove skills, session persistence, integrations, or other normal capabilities to simplify delegation.
-Normal configuration is each child's own configuration; a child does not automatically inherit another product's settings or the parent chat's desktop-only tools.
-Preserve ordinary automatic instruction discovery instead of copying those instructions into the task prompt.
-Do not claim unavailable integrations are present.
-
-Run implementors and reviewers in normal agent mode.
-A reviewer receives a no-repair role instruction, with normal tools available for verification.
-Plan mode changes the deliverable and is not a substitute for review.
+Preserve each child's normal identity, environment, login, configuration, system prompt, memory, context, compaction, session persistence, skills, plugins and integrations unless explicitly overridden.
+Never promise unavailable integrations or assume the child inherits another product's settings or the parent's desktop tools.
+Keep implementors and reviewers in normal agent mode with verification tools available.
+Give reviewers explicit no-repair instructions and keep them out of plan mode.
 
 ## 3. Minimal prompts and explicit skills
 
-Pass the user's task and only missing execution-specific context: task scope, selected reviewer, approved access, ownership, concurrency, and coordination boundaries.
-Include a task document when the user named it.
-Treat applicable base prompts and global/project instruction files as available through each child's normal loading mechanisms.
-Do not copy, summarize, repeat, or add reminders to read these instructions unless the user explicitly asks.
-Apply this rule to launches, continuations, and nested delegation, while preserving each harness's own normal configuration.
-Pass runtime decisions the child does not already have; do not restate inherited conventions.
-Ask for an extra report field only when the workflow needs it and it is otherwise missing.
+Pass the user's task, any named task document and only missing execution context such as scope, reviewer assignment, approved settings, access, ownership and coordination limits.
+Ask for extra report fields only when needed and otherwise absent.
+Rely on normal instruction discovery.
+Unless explicitly asked, never copy, summarize or add reminders about inherited base prompts, global or project instructions or conventions.
 
-When delegating a skill, put the explicit invocation at the beginning of the child's user prompt:
+These invocation rules apply only when the workflow explicitly delegates a skill.
+Ordinary child prompts must be usable without any installed skill.
+When invoking a skill, begin the child's user prompt with its registered command, including any plugin namespace.
+Keep the invocation in prompt text, never a shell command or model flag.
 
-| Child | Prompt form |
-| --- | --- |
-| Codex | `$co-review`, or the path-qualified mention `[$co-review](/absolute/skills/co-review/SKILL.md)` |
-| Claude Code | `/co-review <task and supplied choices>` |
+| Child | Example invocation | Discovery locations |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `$co-review` or `[$co-review](/absolute/skills/co-review/SKILL.md)` | Ancestor `.agents/skills/`, `~/.agents/skills/`, configured plugins |
+| [Claude Code](https://code.claude.com/docs/en/headless) | `/co-review <task and supplied choices>` | Applicable `.claude/skills/`, `~/.claude/skills/`, installed plugins |
 
-Use the actual registered command for a namespaced plugin skill.
-The skill name is prompt content, not a shell command or a model flag.
-Codex documents explicit `$skill` invocation; Claude documents slash-skill expansion in headless prompts.
-See [Codex skills](https://learn.chatgpt.com/docs/build-skills) and [Claude headless skills](https://code.claude.com/docs/en/headless).
-
-Before offering an installed skill route, resolve its real entrypoint and confirm it is enabled and usable by the selected child in this working directory.
-Use an existing skill listing when available, then check the relevant normal discovery locations:
-
-| Child | Normal locations to check |
-| --- | --- |
-| Codex | Applicable ancestor `.agents/skills/` directories and `~/.agents/skills/`, plus configured plugin skills |
-| Claude Code | Applicable `.claude/skills/`, `~/.claude/skills/`, and installed plugin skills |
-
-Follow symlinks and actual configuration; do not assume a directory exists or a parent-visible skill is registered in every child.
-File existence alone does not prove that a particular child version will expand its command.
-If native loading fails, report the failure and use the workflow's embedded alternative.
-Do not install a missing skill, enable a disabled one, or disguise its contents as a workaround.
-
-Forward already approved reviewer settings, review continuity, and access as user decisions.
-Explicit invocation does not itself override permissions; the launch settings establish the authorized access.
-An unattended child returns any genuinely missing decision to its coordinator instead of waiting on an interactive question.
+Before offering this route, use existing listings then check relevant locations, symlinks and configuration.
+Verify the actual child version can invoke the enabled entrypoint in this workspace.
+Parent visibility or file existence alone is insufficient.
+On loading failure, report it and use the workflow's embedded alternative.
+Never install, enable or disguise an unavailable skill.
+Forward approved reviewer settings, continuity and access as user decisions.
+Invocation alone grants no permissions.
 
 ## 4. Run records and ownership
 
-Use the selected runtime's run records for session identifiers, round results, and bounded failure diagnostics.
-Keep each task, role, round, and nested review distinct.
-Pass prompts directly instead of creating prompt files.
-Read only each round's final response, never a streamed transcript, including for progress or failure diagnosis.
+Keep separate runtime records for each task, role, round and nested review.
+Pass prompts directly without prompt files.
+Read only final responses or bounded failure diagnostics after exit, never streamed transcripts.
 
-Capture ownership without dumping source into the parent context:
-retain staged and unstaged content baselines separately, plus a NUL-safe untracked-file manifest with path, type, and SHA-256 content hash.
-For an unborn repository, use the index-versus-empty-tree baseline instead of `HEAD`.
-Retain content needed for any safe restoration; hashes alone cannot restore a modified untracked file.
+Capture content baselines before implementation and each reviewer round without dumping source into parent context.
+Keep staged and unstaged changes separate, comparing an unborn repository's index against the empty tree.
+Record untracked paths, types and SHA-256 content hashes in a NUL-safe manifest.
+Retain the content needed for restoration because hashes cannot recover modified untracked files.
 
-Capture the initial baseline before implementation and a review baseline before each reviewer round.
-Preserve pre-existing user work and other agents' changes.
-Only stage, revert, or commit deltas whose ownership is established.
-Never use broad staging such as `git add .` or `git add -A`.
-In concurrent work, keep ownership boundaries and serialize all shared-index changes.
+Preserve pre-existing and concurrent work.
+Stage, revert or commit only proven task-owned deltas.
+Never stage broadly with commands like `git add .` or `git add -A`.
+Serialize all shared-index operations.
 
 ## 5. Sessions and continuations
 
-A session is one child conversation, identified by the exact identifier its runtime returned.
-Record that identifier for every task and role.
-Never replace a recorded identifier with a different one, guess one from recency, or use the parent's own identifier.
-If no exact identifier can be recovered from this task's own runtime metadata, report that fact rather than guessing.
+Record the exact runtime session identifier for each task and role.
+Never replace it, infer it from recency or use the parent's identifier.
+Report an unrecoverable ID if this task's own metadata cannot establish it.
 
-A continuation sends a follow-up to the same session, which keeps its earlier context.
-Resuming a session means continuing it.
-A fresh session starts a new child conversation with the same selected settings and a self-contained brief; it shares no context with earlier sessions.
-Workflows say which of the two each round uses.
-A fresh reviewer round must receive the original review brief, the current ledger, the author's responses and fixes since the previous round, and every unresolved objection.
-
-A successful run can still describe a blocked or incomplete task; inspect its meaning.
+Retain the selected settings, permissions and workspace across rounds.
+Follow the workflow's session choice.
+Continue (resume) the recorded conversation to retain context.
+When the workflow or the user's continuity choice calls for a fresh session, start a new conversation with the same settings, a self-contained brief and no prior context.
 
 ## 6. Failure and recovery
 
-A failed or cancelled run, a missing final response, or a missing required terminal result is a process failure.
-Keep failure reporting separate from a successful run that asks a task-level question.
-Retain a bounded diagnostic in the selected runtime's record for that round and keep an existing useful final report intact.
+Treat failure, cancellation or a missing final response or required terminal result as process failure.
+Inspect successful reports for task-level blockers, incomplete work or questions separately.
+Keep a bounded round diagnostic in the runtime record without overwriting useful reports.
 
-Correct an accidental launch restriction to the already-authorized full-access settings and continue the same task without asking for permission again.
-For a parent tool that prematurely ended the child, retry once through its proper managed facility.
-A transient capacity failure permits one short delayed retry.
-Do not retry quota, authentication, policy, or repeated capacity failures in a loop.
+- Correct accidental access restrictions to the already-authorized settings and continue without asking again.
+- Retry premature parent termination once through the proper managed facility.
+- Allow one short delayed retry for transient capacity failures.
+- Never retry in a loop for quota, authentication, policy or repeated capacity failures.
+  Respect host denials and security controls.
 
-Report the actual blocker and current work.
-Offer another available harness before offering to take over yourself, and wait for authorization to change the selected harness or role.
-A new harness requires a fresh task brief; the previous harness's session identifier is not portable.
-An enforced denial is not a reason to clear security settings or bypass a host control.
+In every workflow, preserve completed work, ledgers and resumable sessions.
+Report the actual blocker and progress.
+Offer another available harness before offering to take over yourself.
+Wait for authorization to change harness or role.
+A new harness needs a fresh brief because session IDs are not portable.
+Cancel only by runtime task handle or verified task-specific process ID, never by broad process name.
 
-In orchestration, stop new launches and settle already-active work before presenting blockers.
-Preserve completed implementation, review ledgers, and resumable sessions.
-Cancel through the runtime's own task handle or a verified task-specific process ID; do not use a broad name-based kill.
+In orchestration, stop new launches and settle active work before presenting blockers.
