@@ -1,16 +1,13 @@
 # Claude Code parent guidance
 
-Apply this guide only when Claude Code loaded the skill.
-Use it only when the skill selected harness CLIs as its child runtime; child CLI settings remain in the adjacent `harness-cli.md`.
+Apply only when Claude Code loads the skill in harness CLI mode.
+Use the approved unsandboxed Bash path.
+If the parent sandbox restricts an authorized full-access run and Bash exposes `dangerouslyDisableSandbox`, use it.
+Child flags cannot remove the parent sandbox.
+Respect enforced denials without trying alternate command forms.
 
-Run child CLIs through the parent's approved unsandboxed Bash path.
-When the Bash tool exposes `dangerouslyDisableSandbox` and the parent sandbox would restrict the run, use it with the existing full-access authorization.
-The child's own sandbox flags do not remove the parent's sandbox.
-Respect an enforced rejection instead of bypassing it through another command form.
-
-Use Bash's `run_in_background: true` and retain the returned task ID.
-Wait on that task until the invocation and post-exit extraction finish.
-Keep the shell block attached inside the managed task; do not add `&` or `nohup`.
-Do not return from a headless parent while its required child work is still running.
-Use the same process facility and approved access for every resume, without repeating permission questions.
-If no managed asynchronous facility is available, report the limitation.
+Use Bash's `run_in_background: true` and retain the task ID.
+Wait for invocation and post-exit extraction in one attached shell block without `&` or `nohup`.
+Never exit a headless parent while required work remains active.
+Reuse the managed facility and authorized access on resume without repeated questions.
+Report unavailable managed asynchronous execution.

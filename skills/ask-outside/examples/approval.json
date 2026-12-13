@@ -1,0 +1,28 @@
+{
+  "title": "Correcting an approved application",
+  "questions": [
+    {
+      "id": "review",
+      "title": "A name changed after approval",
+      "context": "Sam's application was approved yesterday. Today Sam noticed a missing letter in the family name. The application has not been sent yet.",
+      "prompt": "As a general rule, which edits should require another review?",
+      "kind": "multi",
+      "options": [
+        "Name",
+        "Date of birth",
+        "Passport number",
+        "Contact details"
+      ],
+      "details": "Another review lets staff check the correction before sending. It may also delay the application."
+    },
+    {
+      "id": "unlisted",
+      "prompt": "How should we handle a correction that falls outside those categories?",
+      "kind": "single",
+      "options": [
+        "Send without another review",
+        "Ask a supervisor to decide"
+      ]
+    }
+  ]
+}

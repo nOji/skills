@@ -5,268 +5,217 @@ description: Implement a complete feature as the parent agent while delegating o
 
 # Implement the feature and delegate its UI
 
-You own delivery of the complete feature and all logic and data that support it.
-The child owns UI presentation and visual design within the user's requirements.
-Delegate only that UI work, after preparing its prerequisites yourself.
-
-Before running a child, choose its runtime in the [child runtime](#child-runtime) section and follow the [delegation rules](#delegation-rules).
+You own delivery, feature logic, data and functional review.
+One child owns presentation and visual design within the user's requirements.
 
 ## Child runtime
 
-Choose exactly one runtime before discovering or launching any child.
-
-Check whether you can call an `orchestrator_capabilities` tool.
-Its name may carry an MCP server prefix, such as `mcp__t3-code__orchestrator_capabilities` or `mcp__t3_code__orchestrator_capabilities`.
-It may be listed only as a deferred or lazily loaded tool; load its schema and make one direct call before concluding it is absent.
-If the call succeeds, use **orchestrator tools**.
-Otherwise use **harness CLIs**.
-Keep the chosen runtime for the whole task, including continuations and nested reviews you launch.
+Before child discovery or launch, look up `orchestrator_capabilities`, including deferred tools and MCP prefixes such as `mcp__t3-code__` or `mcp__t3_code__`.
+Load its schema and attempt one direct call before concluding it is absent.
+Use orchestrator tools on success, otherwise harness CLIs.
+Keep that runtime for all launches, continuations and nested reviews you run.
 
 ### Orchestrator tools
 
-Use the tools that accompany `orchestrator_capabilities`, with the same name prefix.
-Do not read the adjacent `harness-cli.md`, `codex.md`, or `claude.md`; they apply only to harness CLIs.
+Reuse the successful discovery response.
+Offer only listed provider instances, models, options and runtime modes.
+Use the corresponding tools from the same server under the host's routing and lifecycle rules.
+Skip `harness-cli.md`, `codex.md` and `claude.md`.
 
 | Operation | Tool use |
 | --- | --- |
-| Discover | Call `orchestrator_capabilities`; offer only its listed provider instances, models, model options, and runtime modes as harness, model, effort, and speed choices |
-| Launch a session | `delegate_task` with the selected provider instance, model, and options as `target`, `mode: "async"`, a fitting `role`, the minimal task prompt, and a `clientRequestId` unique to this launch and stable across its retries |
-| Continue a session | `t3_thread_send` to the session's `childThreadId` with a new `clientRequestId`; it returns the round's own `taskId` |
-| Start a fresh session | A new `delegate_task` with a self-contained brief and the same selected settings |
-| Wait | End the turn or idle until a completion notification arrives; call `task_status` only when the result is needed mid-turn |
-| Read the result | `task_status`; its `summary` is the round's final response |
-| Cancel | `task_cancel` with the round's `taskId` |
+| New or fresh session | `delegate_task` with selected provider instance, model and options in `target`, `mode: "async"`, appropriate `role` and a self-contained minimal brief |
+| Continue where permitted | `t3_thread_send` to the recorded `childThreadId` with the follow-up |
+| Wait | Follow the returned `next` instruction and await completion notifications without polling |
+| Result | Once settled, read the round's `summary` from `task_status` by `taskId` |
+| Cancel | `task_cancel` by `taskId` |
 
-Request `runtimeMode: "full-access"` when full access is authorized and the target lists it; otherwise report the narrower available mode before launching.
-Record each session's `childThreadId` as its session identifier and each round's `taskId` as that round's handle.
-Read each round's `summary` directly from `task_status` and use the recorded `childThreadId` and that round's `taskId` to reference the conversation and result.
-Use the tool-managed threads and task results as run records; do not create local run directories or export conversations, summaries, session metadata, or diagnostics to separate files.
-Treat a failed task, a provider error in its summary, or a missing summary as a process failure.
-A completed task with pending child runs is not finished until those runs settle.
+Request `runtimeMode: "full-access"` when authorized and listed, otherwise report the narrower mode before launch.
+Give each launch or continuation a unique `clientRequestId` stable across retries.
+Record each session's `childThreadId` and each round's own `taskId` for conversation and result references.
+Use only tool-managed run records.
+Never create local run directories or export conversations, summaries, metadata or diagnostics.
+Pending child runs delay completion.
+A failed task, provider error in the summary or missing final summary constitutes process failure.
 
-When a workflow continues the same session, use `t3_thread_send`, even for a review round; follow this workflow's continuity choice rather than any general default to start a new task per round.
+Check host restrictions before offering session continuity.
+If the host requires a new `delegate_task` for every review or re-check, only fresh reviewer rounds are available.
+If a requested mode or route is unavailable, explain the conflict and obtain a supported choice before launching the affected work.
+Never silently change continuity, substitute a new author or bypass restrictions by switching runtimes.
 
 ### Harness CLIs
 
-Read the adjacent `harness-cli.md` completely before running a child.
-Read only the adjacent guide matching the parent that loaded this skill: Codex reads `codex.md` and Claude Code reads `claude.md`.
-For another parent, use its native managed asynchronous process facility.
+Read the adjacent `harness-cli.md` completely before running children.
+Read only the adjacent parent guide matching the agent loading this skill, `codex.md` for Codex or `claude.md` for Claude Code.
+Other parents use their native managed asynchronous process facility without either guide.
 
 ## 1. Select the UI worker
 
-Use the selected runtime to discover available harnesses and models.
-Reuse the user's supplied harness, model, and execution settings.
-If the harness or model is missing, ask the user to choose the missing value rather than selecting a default.
-Ask the user for any missing supported effort and speed choices under the delegation rules, and retain the selected settings across rounds.
-If this skill was delegated, return missing user decisions to the coordinating parent.
-You may prepare the feature while awaiting a selection, but do not launch an unselected UI worker.
+Choose the [child runtime](#child-runtime) and discover workers under the [delegation rules](#delegation-rules).
+You may prepare the feature while awaiting missing selections.
+Complete selection and prerequisites before launching.
 
-## 2. Prepare the complete functional foundation
+## 2. Prepare the functional foundation
 
-Capture the delegation rules' initial ownership baseline before implementation.
-Implement the required backend and frontend logic yourself, including data structures, API integration, transformations, feature state, validation, permissions, and action handlers as applicable.
-Expose ready-to-use values and callbacks at the UI boundary, with clear types or contracts.
-Prepare the loading, empty, error, success, and disabled conditions that the requested feature needs.
-Verify this foundation with checks appropriate to the task before handing it off.
+Capture the initial ownership baseline before implementation.
+Implement backend and frontend logic yourself, including data structures, API access, persistence, transformations, state transitions, validation, permissions and action handlers as applicable.
+This responsibility extends into shared UI files.
+Expose typed or clearly documented values and callbacks for all required states, including loading, empty, error, success and disabled conditions.
+Verify the foundation before handoff.
 
-Do not leave the child to invent data shapes, fetch or persist business data, define feature state transitions, or finish application logic.
-The child may bind supplied values and callbacks to UI elements and implement presentation behavior such as focus, hover, and animation.
-Feature behavior and domain decisions remain yours even when their code lives in a UI file.
-
-Insert concise comment placeholders at the intended UI integration points using the file's native comment syntax.
-Give each placeholder a stable, searchable identifier and describe the UI's purpose, available data and state, callbacks, and required behavior.
-Keep the surrounding code valid and the supplied interface usable without choosing the child's visual design.
-When a comment is impractical, identify the existing component or symbol and the precise region to modify in the handoff instead.
-Use current line numbers as navigation aids alongside paths and stable anchors, since edits can move lines.
+Mark integration points with concise, syntactically valid comments containing stable searchable identifiers, purpose, data, states, callbacks and required behavior.
+Where comments are impractical, identify the existing component or symbol and precise region in the handoff.
+Leave visual decisions open.
 
 ## 3. Batch the UI handoff
 
-Finish all parent-owned prerequisites for the requested scope, then send one consolidated prompt covering every UI integration point.
-Do not launch a separate UI session for each placeholder or file.
-Capture a handoff baseline so your implementation can be distinguished from the child's changes.
+Capture a handoff baseline distinguishing your work from the child's.
+Send one consolidated prompt for all integration points, using the delegation rules for worktrees and minimal context.
+Adapt this template with actual contracts and task details:
 
-Use the delegation rules' minimal-prompt and worktree instructions.
-Include only the execution context and UI contract the child needs:
+> Implement presentation for [feature purpose and observable behavior].
+> For each point below, use the supplied values and callbacks.
+> - Location and allowed edits, including relevant styles and assets: [path, placeholder or symbol, region, current lines as navigation aids].
+> - Contract: [interface definitions, value shapes, state meanings and callbacks].
+> - Requirements: [states, interactions, accessibility, explicit design requirements and supplied references].
+>
+> Choose layout, typography, styling and visual treatment within those requirements and applicable UI conventions.
+> Bind controls and implement presentation behavior such as focus, hover and animation.
+> Preserve data shapes, business data access, state transitions, validation, permissions and action semantics even in shared files.
+> Return missing prerequisites to me with the affected point, required value or callback and intended interaction.
+> Never invent substitute data or implement missing feature logic.
+> Remove completed placeholders and report unfinished UI work or unmet prerequisites.
 
-- The feature's user-facing purpose and observable behavior that must work.
-- Allowed files or regions, identified by path and placeholder, component, or symbol, with current line references where useful.
-- Available values, their shapes, state meanings, callbacks, and relevant interface definitions.
-- Required UI states, interactions, accessibility behavior, and any explicit user design requirements or supplied references.
-- The protected logic and interfaces, the missing-prerequisite return path, and the child's freedom to choose visual design.
+Retain the UI session ID.
+Wait for exit before inspecting changes or editing handed-off regions.
 
-Express the boundary as an actionable instruction, for example:
+## 4. Review functionality and iterate
 
-> Implement the presentation for each integration point listed below using the supplied values and callbacks.
-> Locate each region by its file path and placeholder identifier or component symbol; line references are navigation aids.
-> Choose the layout, styling, typography, and visual treatment within the user's requirements and the project's applicable UI conventions.
-> Preserve the supplied data shapes, feature state, validation, permissions, API behavior, and action-handler semantics.
-> If an interface or behavior is missing, report the affected integration point, the required value or callback, and the interaction it must support; return that prerequisite to me instead of implementing it yourself or inventing substitute data.
-> Remove completed handoff placeholders and report any unfinished UI work or unmet prerequisites.
+Read the final response and compare changes with the handoff baseline.
+Check contracts, interactions, state rendering, callback bindings and accessibility.
+Run appropriate integration checks and exercise the UI when possible.
+Inspect visual output for required content, visibility, usability, functionality and explicit requirements.
+Leave aesthetics and visual remedies to the child.
 
-Follow this instruction with the actual integration-point list and contracts; do not send a generic brief without the task-specific details.
-Allow edits to necessary presentation assets or styles in the handoff scope, while explicitly protecting logic even in shared component files.
-Launch one UI implementor through the selected runtime and retain its session identifier.
-Wait for its run to finish before inspecting its work or editing the handed-off regions.
+Supply missing prerequisites yourself and update the contract.
+Reject mocks, dead controls and altered data shapes as substitutes.
+Reconcile unauthorized logic changes against the ownership baseline, preserving unrelated work.
+Return only outstanding UI work to the child.
 
-## 4. Review functionality and supply missing prerequisites
+Batch prerequisites and functional findings into one follow-up to the same session with unchanged settings.
+Identify each affected point, expected behavior and evidence.
+Tie every requested correction to intended functionality, a protected contract or an explicit user requirement.
+Invite reasoned pushback against non-issues and scope creep.
+Repeat until the integrated feature works across required states with no placeholders or missing prerequisites.
+Apply delegation recovery rules on failure, preserving the session and design ownership.
 
-Read the child's final response and inspect its changes against the handoff baseline.
-Check that it preserved the supplied contracts and implemented the requested interactions, state rendering, callback bindings, and accessibility behavior.
-Run appropriate integration checks and exercise the resulting UI when possible.
-Review visual output only to establish that required content and controls are visible, usable, and functionally correct across required conditions.
+## 5. Deliver
 
-Leave aesthetic decisions to the child.
-Do not redesign its work, impose your own taste, or request cosmetic revisions based on personal preference.
-Tie every requested correction to intended functionality, a protected contract, or an explicit user requirement; let the child choose the visual remedy.
-
-If the child reports a missing prerequisite, implement it yourself and update the supplied contract before resuming the same session.
-Do not accept a mock, dead control, or altered data shape as a substitute for completing the feature.
-If the child changed protected logic, reconcile the task-owned changes using the ownership baseline, retain responsibility for that logic, and return only the remaining UI work to the child.
-Preserve unrelated changes throughout.
-
-Batch functional findings and any newly prepared prerequisites into one follow-up to the same UI session with the same selected settings.
-Describe the affected integration points, expected behavior, and concrete evidence rather than prescribing a visual redesign.
-Tell the UI implementor to be careful of scope creep and not hesitate to push back, with an explanation, on critiques that are non-issues or go beyond the user's request.
-Repeat until the complete feature works, required UI states are covered, and no handoff placeholders or missing prerequisites remain.
-On launch or continuation failure, follow the delegation rules' failure and recovery rules; preserve completed work and the session rather than silently switching models or taking over the UI design.
-
-## 5. Deliver the complete feature
-
-Verify the final integrated feature after the last changes and distinguish completed checks from anything that could not be verified.
-Report the parent-owned functionality, delegated UI work, selected UI implementor, final response reference, and any remaining limitation.
-Do not claim completion while required functionality or UI work remains unfinished.
-Follow the user's commit-message convention for the complete task change and commit only when authorized.
+Verify the final integration after the last edit.
+Report parent-owned functionality, delegated UI work, selected implementor, final response reference, completed checks and limitations.
+Leave unfinished work explicitly open.
+Follow the user's commit-message convention for the complete change and commit only when authorized.
 
 ## Delegation rules
 
-Shared selection, access, prompt, ownership, session, and failure rules for every child agent, whichever runtime launches it.
-The [child runtime](#child-runtime) section decides how children are discovered, launched, continued, and cancelled.
+Apply these rules across both [child runtime](#child-runtime) options, including continuations and nested delegation.
 
 ### 1. Select children
 
-Retain actual discovery errors and mark unavailable harnesses with a short reason.
-Authentication and catalogs do not guarantee quota or model access; handle execution failures when they occur.
+Retain discovery errors and briefly explain unavailable harnesses.
+Authentication and catalog access cannot establish execution quota or model access.
 
-Present a compact menu only for choices still missing.
-Show display names, one line per harness, and ask for the model, supported effort, and available speed choice.
-Shortlist large model families rather than printing every variant.
-Require explicit user choices for the harness and model, plus effort and speed wherever supported.
-Do not supply default recommendations or select missing values on the user's behalf, including from saved CLI settings.
-Reuse choices the user already supplied; ask only for missing supported choices and wait for them before launching a child.
-Treat selections supplied through an approved orchestration prompt as already answered.
-If delegated, return missing user decisions to the coordinator instead of waiting for interactive input inside a headless run.
-Do not switch harness, model, effort, or requested speed on your own.
-If runtime metadata reports a substituted model, surface it rather than attributing the work to the requested model.
+Require explicit harness and model selections plus effort and speed wherever supported.
+Reuse choices supplied by the user or an approved orchestration plan.
+Ask only for missing choices and wait before launch.
+Use a compact menu with display names, one line per harness, shortlisting large model families.
+Never recommend defaults, infer choices from saved settings or switch selections independently.
+If delegated, return missing decisions to the coordinator instead of waiting for interactive input.
+Report any model substitution revealed by runtime metadata.
 
 ### 2. Preserve normal capabilities
 
-Use full host access for the authorized task, including local services, Docker, networking, continuations, and nested reviews.
-Carry existing authorization forward; do not insert another approval question at every launch or review round.
-Honor a user-requested restriction and any enforced host or organization policy.
+Carry authorized full host access through all rounds and nested reviews, including local services, Docker and networking, without repeated approval questions.
+Honor user restrictions and enforced host or organization policy.
 
-Start each child in the task's actual working directory with the normal user identity, environment, login, settings, skills, plugins, and configured integrations.
-When the parent is instructed to work in a Git worktree, whether selecting an existing one or creating one, resolve that worktree's absolute path before delegating and use it for every child launch and continuation.
-Explicitly tell each child, including implementors and reviewers, to work in that worktree and pass its absolute path in the task prompt.
-Require children to carry the same worktree path and instruction forward to any agents they summon, including nested reviews, unless the user explicitly assigns a different worktree to that task.
+Use the actual task directory.
+For an assigned Git worktree, resolve its absolute path before delegation, launch and resume there, and include that absolute path and worktree instruction in every child prompt.
+Require children to forward that path and instruction recursively unless the user assigns another worktree.
 
-Keep each child's default system prompt, memory, context, and compaction behavior unless the user chose an override.
-Do not remove skills, session persistence, integrations, or other normal capabilities to simplify delegation.
-Normal configuration is each child's own configuration; a child does not automatically inherit another product's settings or the parent chat's desktop-only tools.
-Preserve ordinary automatic instruction discovery instead of copying those instructions into the task prompt.
-Do not claim unavailable integrations are present.
-
-Run implementors and reviewers in normal agent mode.
-A reviewer receives a no-repair role instruction, with normal tools available for verification.
-Plan mode changes the deliverable and is not a substitute for review.
+Preserve each child's normal identity, environment, login, configuration, system prompt, memory, context, compaction, session persistence, skills, plugins and integrations unless explicitly overridden.
+Never promise unavailable integrations or assume the child inherits another product's settings or the parent's desktop tools.
+Keep implementors and reviewers in normal agent mode with verification tools available.
+Give reviewers explicit no-repair instructions and keep them out of plan mode.
 
 ### 3. Minimal prompts and explicit skills
 
-Pass the user's task and only missing execution-specific context: task scope, selected reviewer, approved access, ownership, concurrency, and coordination boundaries.
-Include a task document when the user named it.
-Treat applicable base prompts and global/project instruction files as available through each child's normal loading mechanisms.
-Do not copy, summarize, repeat, or add reminders to read these instructions unless the user explicitly asks.
-Apply this rule to launches, continuations, and nested delegation, while preserving each harness's own normal configuration.
-Pass runtime decisions the child does not already have; do not restate inherited conventions.
-Ask for an extra report field only when the workflow needs it and it is otherwise missing.
+Pass the user's task, any named task document and only missing execution context such as scope, reviewer assignment, approved settings, access, ownership and coordination limits.
+Ask for extra report fields only when needed and otherwise absent.
+Rely on normal instruction discovery.
+Unless explicitly asked, never copy, summarize or add reminders about inherited base prompts, global or project instructions or conventions.
 
-When delegating a skill, put the explicit invocation at the beginning of the child's user prompt:
+These invocation rules apply only when the workflow explicitly delegates a skill.
+Ordinary child prompts must be usable without any installed skill.
+When invoking a skill, begin the child's user prompt with its registered command, including any plugin namespace.
+Keep the invocation in prompt text, never a shell command or model flag.
 
-| Child | Prompt form |
-| --- | --- |
-| Codex | `$co-review`, or the path-qualified mention `[$co-review](/absolute/skills/co-review/SKILL.md)` |
-| Claude Code | `/co-review <task and supplied choices>` |
+| Child | Example invocation | Discovery locations |
+| --- | --- | --- |
+| [Codex](https://learn.chatgpt.com/docs/build-skills) | `$co-review` or `[$co-review](/absolute/skills/co-review/SKILL.md)` | Ancestor `.agents/skills/`, `~/.agents/skills/`, configured plugins |
+| [Claude Code](https://code.claude.com/docs/en/headless) | `/co-review <task and supplied choices>` | Applicable `.claude/skills/`, `~/.claude/skills/`, installed plugins |
 
-Use the actual registered command for a namespaced plugin skill.
-The skill name is prompt content, not a shell command or a model flag.
-Codex documents explicit `$skill` invocation; Claude documents slash-skill expansion in headless prompts.
-See [Codex skills](https://learn.chatgpt.com/docs/build-skills) and [Claude headless skills](https://code.claude.com/docs/en/headless).
-
-Before offering an installed skill route, resolve its real entrypoint and confirm it is enabled and usable by the selected child in this working directory.
-Use an existing skill listing when available, then check the relevant normal discovery locations:
-
-| Child | Normal locations to check |
-| --- | --- |
-| Codex | Applicable ancestor `.agents/skills/` directories and `~/.agents/skills/`, plus configured plugin skills |
-| Claude Code | Applicable `.claude/skills/`, `~/.claude/skills/`, and installed plugin skills |
-
-Follow symlinks and actual configuration; do not assume a directory exists or a parent-visible skill is registered in every child.
-File existence alone does not prove that a particular child version will expand its command.
-If native loading fails, report the failure and use the workflow's embedded alternative.
-Do not install a missing skill, enable a disabled one, or disguise its contents as a workaround.
-
-Forward already approved reviewer settings, review continuity, and access as user decisions.
-Explicit invocation does not itself override permissions; the launch settings establish the authorized access.
-An unattended child returns any genuinely missing decision to its coordinator instead of waiting on an interactive question.
+Before offering this route, use existing listings then check relevant locations, symlinks and configuration.
+Verify the actual child version can invoke the enabled entrypoint in this workspace.
+Parent visibility or file existence alone is insufficient.
+On loading failure, report it and use the workflow's embedded alternative.
+Never install, enable or disguise an unavailable skill.
+Forward approved reviewer settings, continuity and access as user decisions.
+Invocation alone grants no permissions.
 
 ### 4. Run records and ownership
 
-Use the selected runtime's run records for session identifiers, round results, and bounded failure diagnostics.
-Keep each task, role, round, and nested review distinct.
-Pass prompts directly instead of creating prompt files.
-Read only each round's final response, never a streamed transcript, including for progress or failure diagnosis.
+Keep separate runtime records for each task, role, round and nested review.
+Pass prompts directly without prompt files.
+Read only final responses or bounded failure diagnostics after exit, never streamed transcripts.
 
-Capture ownership without dumping source into the parent context:
-retain staged and unstaged content baselines separately, plus a NUL-safe untracked-file manifest with path, type, and SHA-256 content hash.
-For an unborn repository, use the index-versus-empty-tree baseline instead of `HEAD`.
-Retain content needed for any safe restoration; hashes alone cannot restore a modified untracked file.
+Capture content baselines before implementation and each reviewer round without dumping source into parent context.
+Keep staged and unstaged changes separate, comparing an unborn repository's index against the empty tree.
+Record untracked paths, types and SHA-256 content hashes in a NUL-safe manifest.
+Retain the content needed for restoration because hashes cannot recover modified untracked files.
 
-Capture the initial baseline before implementation and a review baseline before each reviewer round.
-Preserve pre-existing user work and other agents' changes.
-Only stage, revert, or commit deltas whose ownership is established.
-Never use broad staging such as `git add .` or `git add -A`.
-In concurrent work, keep ownership boundaries and serialize all shared-index changes.
+Preserve pre-existing and concurrent work.
+Stage, revert or commit only proven task-owned deltas.
+Never stage broadly with commands like `git add .` or `git add -A`.
+Serialize all shared-index operations.
 
 ### 5. Sessions and continuations
 
-A session is one child conversation, identified by the exact identifier its runtime returned.
-Record that identifier for every task and role.
-Never replace a recorded identifier with a different one, guess one from recency, or use the parent's own identifier.
-If no exact identifier can be recovered from this task's own runtime metadata, report that fact rather than guessing.
+Record the exact runtime session identifier for each task and role.
+Never replace it, infer it from recency or use the parent's identifier.
+Report an unrecoverable ID if this task's own metadata cannot establish it.
 
-A continuation sends a follow-up to the same session, which keeps its earlier context.
-Resuming a session means continuing it.
-A fresh session starts a new child conversation with the same selected settings and a self-contained brief; it shares no context with earlier sessions.
-Workflows say which of the two each round uses.
-A fresh reviewer round must receive the original review brief, the current ledger, the author's responses and fixes since the previous round, and every unresolved objection.
-
-A successful run can still describe a blocked or incomplete task; inspect its meaning.
+Retain the selected settings, permissions and workspace across rounds.
+Follow the workflow's session choice.
+Continue (resume) the recorded conversation to retain context.
+When the workflow or the user's continuity choice calls for a fresh session, start a new conversation with the same settings, a self-contained brief and no prior context.
 
 ### 6. Failure and recovery
 
-A failed or cancelled run, a missing final response, or a missing required terminal result is a process failure.
-Keep failure reporting separate from a successful run that asks a task-level question.
-Retain a bounded diagnostic in the selected runtime's record for that round and keep an existing useful final report intact.
+Treat failure, cancellation or a missing final response or required terminal result as process failure.
+Inspect successful reports for task-level blockers, incomplete work or questions separately.
+Keep a bounded round diagnostic in the runtime record without overwriting useful reports.
 
-Correct an accidental launch restriction to the already-authorized full-access settings and continue the same task without asking for permission again.
-For a parent tool that prematurely ended the child, retry once through its proper managed facility.
-A transient capacity failure permits one short delayed retry.
-Do not retry quota, authentication, policy, or repeated capacity failures in a loop.
+- Correct accidental access restrictions to the already-authorized settings and continue without asking again.
+- Retry premature parent termination once through the proper managed facility.
+- Allow one short delayed retry for transient capacity failures.
+- Never retry in a loop for quota, authentication, policy or repeated capacity failures.
+  Respect host denials and security controls.
 
-Report the actual blocker and current work.
-Offer another available harness before offering to take over yourself, and wait for authorization to change the selected harness or role.
-A new harness requires a fresh task brief; the previous harness's session identifier is not portable.
-An enforced denial is not a reason to clear security settings or bypass a host control.
+In every workflow, preserve completed work, ledgers and resumable sessions.
+Report the actual blocker and progress.
+Offer another available harness before offering to take over yourself.
+Wait for authorization to change harness or role.
+A new harness needs a fresh brief because session IDs are not portable.
+Cancel only by runtime task handle or verified task-specific process ID, never by broad process name.
 
-In orchestration, stop new launches and settle already-active work before presenting blockers.
-Preserve completed implementation, review ledgers, and resumable sessions.
-Cancel through the runtime's own task handle or a verified task-specific process ID; do not use a broad name-based kill.
+In orchestration, stop new launches and settle active work before presenting blockers.

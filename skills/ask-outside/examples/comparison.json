@@ -1,0 +1,24 @@
+{
+  "title": "Choosing a pickup time",
+  "questions": [
+    {
+      "id": "layout",
+      "title": "Two ways to show availability",
+      "context": "Alex needs a pickup after 2 pm. Both designs show the same three times. Which would make the choice easier?",
+      "prompt": "Which layout should we use?",
+      "kind": "compare",
+      "options": [
+        {
+          "label": "List the times",
+          "image": "times.png",
+          "detail": "Each row spells out the time and availability."
+        },
+        {
+          "label": "Group by time of day",
+          "image": "groups.png",
+          "detail": "Morning and afternoon have separate sections."
+        }
+      ]
+    }
+  ]
+}

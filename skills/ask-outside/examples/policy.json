@@ -1,0 +1,30 @@
+{
+  "title": "A change of address",
+  "by": "Order support",
+  "intro": "A shopper spots a typo in their delivery address just after paying. Today they have to contact support. We’re deciding when shoppers should be able to fix it themselves.",
+  "questions": [
+    {
+      "id": "cutoff",
+      "title": "When should editing stop?",
+      "context": "The warehouse receives the order before it prints a shipping label. Once the label is printed, it may already be on the box.",
+      "prompt": "How late can the shopper change the address?",
+      "kind": "single",
+      "options": [
+        {
+          "label": "Until the warehouse receives the order",
+          "detail": "A shorter window, but the team always sees the final address."
+        },
+        {
+          "label": "Until the label is printed",
+          "detail": "More time to fix mistakes. The warehouse must check for changes."
+        },
+        "Keep changes with support"
+      ]
+    },
+    {
+      "id": "contact",
+      "prompt": "What should support tell the shopper if the parcel has already left?",
+      "kind": "long"
+    }
+  ]
+}

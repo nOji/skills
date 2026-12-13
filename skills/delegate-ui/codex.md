@@ -1,22 +1,16 @@
 # Codex parent guidance
 
-Apply this guide only when Codex loaded the skill.
-Use it only when the skill selected harness CLIs as its child runtime; child CLI settings remain in the adjacent `harness-cli.md`.
+Apply only when Codex loads the skill in harness CLI mode.
+Use the approved host command path for discovery, launch, resume and lifecycle operations.
+For sandboxed parent commands set `sandbox_permissions: "require_escalated"` with a task-specific justification citing the authorized run.
+Use an unrestricted host path directly when already available.
+A parent sandbox failure does not establish child unavailability.
+Carry authorization across harnesses, rounds and nested reviews without asking again.
+Report and respect host approval denials.
 
-Use Codex's approved host command path for child discovery, launches, resumes, and lifecycle operations.
-If the parent command tool is sandboxed, set `sandbox_permissions: "require_escalated"` and give a task-specific justification referring to the authorized run.
-If it already executes unrestricted on the host, use that path directly.
-Do not mistake a failure inside the parent's sandbox for an unavailable child harness.
+Each round, launch with a short initial yield and retain a distinct process-session handle per concurrent task.
+Keep invocation and post-exit extraction in one attached shell block.
+Use Codex's managed input/wait operation until exit without backgrounding or reading streamed transcripts.
+Report unavailable managed asynchronous execution.
 
-Carry the user's full-access authorization through the complete task, including other harnesses, resumes, and nested reviews.
-Do not ask again for access already granted.
-An actual host approval rejection must be reported and respected.
-
-Launch with a short initial yield, retain the returned process-session handle, and wait through Codex's managed input/wait operation until exit.
-Keep invocation and post-exit extraction in the same attached shell block.
-Use the same mechanism for every round and keep each concurrent task's handle distinct.
-Do not add shell backgrounding or read streamed transcripts.
-If no managed asynchronous facility is available, report the limitation.
-
-When constructing multiline shell in JavaScript, preserve literal quoting, backslashes, and skill mentions.
-A quoted heredoc must reach the shell unchanged.
+When building multiline shell in JavaScript, preserve literal quoting, backslashes, skill mentions and quoted heredocs unchanged.
