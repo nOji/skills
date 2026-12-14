@@ -33,9 +33,9 @@ Read all canonical inputs completely before comparing or generating.
 
 ### Exact-copy packages
 
-**Publish `ask-outside` unchanged.**
-Copy `src/skill-definitions/ask-outside.md` byte-for-byte to `skills/ask-outside/SKILL.md`, including its explicit-invocation frontmatter.
-Copy the contents of `src/skill-resources/ask-outside/` recursively into that same package root, preserving paths, bytes, executable bits and binary assets.
+**Publish `ask-out` unchanged.**
+Copy `src/skill-definitions/ask-out.md` byte-for-byte to `skills/ask-out/SKILL.md`, including its explicit-invocation frontmatter.
+Copy the contents of `src/skill-resources/ask-out/` recursively into that same package root, preserving paths, bytes, executable bits and binary assets.
 Copy `src/explicit-only.openai.yaml` unchanged to `agents/openai.yaml`.
 These are its complete inputs.
 Never rewrite, reformat, compose, inject modules or add harness references, parent guides, delegation rules or the review protocol, even during forced regeneration.
@@ -103,7 +103,7 @@ Trace each workflow from entry through completion, including failure recovery an
 For each delegated role verify that the standalone route supplies all necessary instructions in the prompt without assuming the child has any skill installed.
 Perform this inspection without launching children.
 
-For `ask-outside`, compare the complete relative path set and file bytes against the exact-copy inputs, including the invocation policy and images.
+For `ask-out`, compare the complete relative path set and file bytes against the exact-copy inputs, including the invocation policy and images.
 Check for executable-bit drift, missing resources and accidental extra modules.
 Verify that automatic invocation is disabled where supported and that the standalone workflow works without T3 or sibling skills.
 Run `node scripts/ask.mjs validate` with each bundled JSON example from the isolated copy.

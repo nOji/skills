@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Ask Out</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/ui.mjs"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+      <path d="M2 10a8 8 0 0 1 8-8h12a8 8 0 0 1 8 8v9a8 8 0 0 1-8 8h-9l-7 4v-5a8 8 0 0 1-4-7Z" fill="var(--accent)"/>
+      <path d="m11 20 10-10m-9 0h9v9" stroke="var(--on)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    </svg>Ask Out</div>
+    <span id="deck"></span>
+    <span id="save" role="status"></span>
+    <button id="theme" class="icon" aria-label="Theme">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path class="moon" d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10Z"/>
+        <g class="sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></g>
+      </svg>
+    </button>
+  </header>
+  <main>
+    <div id="steps" hidden>
+      <button id="overview" aria-haspopup="dialog">
+        <span id="position"></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <div id="progress" aria-hidden="true"></div>
+      <button id="context" aria-haspopup="dialog" hidden></button>
+    </div>
+    <div class="sheet">
+      <article id="slide" tabindex="-1" aria-busy="true"><div class="spinner"></div></article>
+      <div id="nav"></div>
+    </div>
+    <footer id="footer"></footer>
+  </main>
+  <div id="alerts" role="status"></div>
+  <dialog id="modal"></dialog>
+</body>
+</html>

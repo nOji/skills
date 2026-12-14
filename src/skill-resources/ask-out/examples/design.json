@@ -1,0 +1,51 @@
+{
+  "title": "Design feedback",
+  "intro": [
+    "We’re refining Ask Out for people who receive a questionnaire link and need to make a decision without seeing the original conversation.",
+    "As you try the form, notice what catches your eye, how easy it is to compare answers, and whether you can move between questions without hunting for the buttons.",
+    {"callout": "You can revisit this introduction from any question. Your answers stay in place."}
+  ],
+  "questions": [
+    {
+      "id": "size",
+      "title": "Typography",
+      "prompt": "How does the question size feel?",
+      "context": "Read this at your usual zoom level.",
+      "kind": "single",
+      "options": [
+        {"label": "A little large", "detail": "I’d prefer more room for answers."},
+        {"label": "Just right", "detail": "I can scan the whole form easily."},
+        {"label": "A little small", "detail": "The question needs to stand out more."}
+      ]
+    },
+    {
+      "id": "color",
+      "title": "Color",
+      "prompt": "Which appearance would you prefer to use?",
+      "context": "Switch between light and dark using the button in the top corner. Select an answer to see the highlight in both.",
+      "kind": "single",
+      "options": ["Light", "Dark", "Follow my device settings"]
+    },
+    {
+      "id": "tools",
+      "title": "Answering",
+      "prompt": "Which actions should always be visible?",
+      "kind": "multi",
+      "options": ["Add a note", "Attach a file", "Ask for clarification", "Suggest a different answer", "Say I can’t answer"]
+    },
+    {
+      "id": "ease",
+      "title": "Navigation",
+      "prompt": "How easy was it to move between questions?",
+      "context": "1 means difficult and 5 means effortless.",
+      "kind": "rating"
+    },
+    {
+      "id": "feedback",
+      "title": "Finishing touches",
+      "prompt": "What would you change first?",
+      "context": "If you’d keep everything as it is, tell us what worked best.",
+      "kind": "long"
+    }
+  ]
+}

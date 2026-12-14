@@ -1,0 +1,141 @@
+:root {
+  font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+  --bg:#f6f7fb; --paper:#fff; --ink:#1c2030; --sub:#60677a; --edge:#e1e4ee; --line:#d5d9e6;
+  --accent:#5546d9; --on:#fff; --tint:#f3f2ff; --hover:#f8f8fe; --warn:#ac411e;
+  --shadow:0 10px 32px #22214b08,0 2px 5px #22214b05;
+  color-scheme:light;
+}
+:root[data-theme=dark] {
+  --bg:#141519; --paper:#1e1f26; --ink:#f3f3fa; --sub:#afb2c3; --edge:#343641; --line:#444755;
+  --accent:#b0a7ff; --on:#20175a; --tint:#302d49; --hover:#272833; --warn:#ffb996;
+  --shadow:0 10px 32px #0001;
+  color-scheme:dark;
+}
+* {box-sizing:border-box}
+html {scrollbar-gutter:stable; scroll-padding-bottom:90px}
+[hidden] {display:none!important}
+body {margin:0; color:var(--ink); background:var(--bg); overflow-wrap:anywhere}
+header,.row,#nav,.brand,.pick,.upload,.rank,#steps,#progress,.tools {display:flex; align-items:center; gap:12px}
+header {padding:10px clamp(16px,4vw,60px); background:var(--paper); border-bottom:1px solid var(--edge); gap:18px}
+.brand {font-size:17px; font-weight:700; letter-spacing:-.04em; white-space:nowrap; gap:9px}
+#deck {font-size:14px; font-weight:500; color:var(--sub); padding-inline-start:18px; border-inline-start:1px solid var(--line)}
+#save {margin-inline-start:auto; text-align:end; flex-shrink:0; max-width:42%}
+.saved::before {content:"✓"; margin-inline-end:6px; color:var(--accent); font-weight:700}
+button svg {width:18px; height:18px; flex:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; fill:none}
+#theme {border:1px solid var(--edge); width:36px; min-height:36px}
+#theme,.tools button,#overview {display:inline-flex; align-items:center; justify-content:center; gap:7px; color:var(--sub)}
+[data-theme=dark] .moon,:root:not([data-theme=dark]) .sun {display:none}
+
+main {width:min(700px,100% - 32px); margin:clamp(16px,4dvh,52px) auto 32px}
+#steps {margin-bottom:10px; gap:20px}
+#overview {padding:6px; margin-inline-start:-6px; font-size:14px; color:var(--ink); min-height:38px}
+#overview svg {width:15px; color:var(--sub)}
+#context {padding:6px; margin-inline-end:-6px; min-height:38px; font-size:13px}
+#progress {flex:1; gap:min(6px,1%); min-width:25%; overflow:hidden}
+#progress span {height:4px; background:var(--line); border-radius:4px; flex:1}
+#progress .answered {background:var(--accent)}
+#progress .current {background:var(--accent); height:6px}
+#progress .current:not(.answered) {opacity:.65}
+.sheet,dialog {border:1px solid var(--edge); border-radius:18px; background:var(--paper); color:var(--ink); box-shadow:var(--shadow)}
+.sheet {--pad:clamp(20px,5vw,36px); display:flex; flex-direction:column}
+/* Reserve space for typical questions. Longer ones scroll with the page. */
+.sheet:has(#nav:not(:empty)) {min-height:min(620px,100svh - 120px)}
+#slide {flex:1 0 auto; outline:none; padding:var(--pad); display:flex; flex-direction:column; gap:18px; min-width:0}
+#slide:has(.tools:last-child) {padding-bottom:18px}
+.tools:last-child {margin-block-start:auto}
+#slide.enter {animation:in .2s ease-out}
+h1,h2,h3,p,figure,ul,blockquote {margin:0}
+h1,h2,h3 {line-height:1.3; letter-spacing:-.025em; font-weight:650; text-wrap:pretty}
+h1 {font-size:clamp(21px,3.8vw,24px)}
+h2 {font-size:19px}
+h3 {font-size:16px}
+.kicker {color:var(--accent); font-size:14px; font-weight:600; margin-bottom:-11px}
+h1+.blocks:has(>p:first-child),h1+p {margin-top:-10px}
+p,li {white-space:pre-wrap; font-size:15px; line-height:1.6}
+p {color:var(--sub)}
+small,.small,figcaption,#save,footer {font-size:13px; color:var(--sub)}
+[dir=rtl] * {letter-spacing:normal}
+.row,.tools {flex-wrap:wrap}
+.between,#nav {justify-content:space-between}
+#nav {position:sticky; bottom:0; background:var(--paper); border-radius:0 0 18px 18px; padding:18px var(--pad); border-top:1px solid var(--edge)}
+#nav:empty {display:none}
+#nav .primary {margin-inline-start:auto; flex:0 1 184px}
+footer {padding:20px 10px; text-align:center; text-wrap:pretty}
+footer span {display:block}
+footer button {margin-top:4px; color:inherit; font-size:inherit; font-weight:500}
+
+button,summary {cursor:pointer; color:var(--accent); font:inherit; font-weight:550; font-size:14px}
+button {background:transparent; border:1px solid transparent; padding:9px 14px; border-radius:9px; min-height:42px; line-height:1.35; max-width:100%}
+button:not(:disabled):hover {background:var(--tint)}
+button:disabled {opacity:.55; cursor:default}
+.primary {background:var(--accent); color:var(--on); padding:11px 20px; font-size:15px; font-weight:600; box-shadow:0 2px 3px #34318912}
+.primary:not(:disabled):hover {background:var(--accent); filter:brightness(1.09)}
+.secondary {background:var(--paper); border-color:var(--line)}
+.icon {font-size:20px; width:42px; padding:4px}
+:focus-visible {outline:3px solid var(--accent); outline-offset:3px}
+.stack,.grid {display:grid; gap:10px; min-width:0}
+.grid {grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr)); gap:12px}
+.pick,.rank,.upload,.tile {border:1px solid var(--line); border-radius:11px; padding:14px 16px; min-width:0; text-align:start}
+.pick,.tile {cursor:pointer; color:var(--ink); font-weight:550; font-size:15px; transition:background .15s,border-color .15s}
+.pick:hover,.tile:hover {background:var(--hover); border-color:var(--accent)}
+.pick:has(:checked),.active,.tools button.active {background:var(--tint); border-color:var(--accent); color:var(--accent)}
+.pick:has(:checked) {box-shadow:inset 0 0 0 .5px var(--accent)}
+.pick small {display:block; font-size:14px; margin-top:2px; font-weight:400}
+input,textarea,select {font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line); border-radius:9px; padding:12px; width:100%; min-width:0}
+input[type=radio],input[type=checkbox] {width:18px; height:18px; padding:0; accent-color:var(--accent); flex-shrink:0; margin:0}
+textarea {resize:vertical; min-height:110px}
+label:not(.pick) {font-size:14px; font-weight:600}
+label:not(.pick)>:is(input,textarea,select) {margin-top:5px; font-weight:400; font-size:16px}
+.rank,.upload {padding:8px 12px; font-size:14px}
+.rank span,.upload span,.grow {flex:1}
+.rating {gap:6px}
+.rating button {flex:1; min-width:44px; padding-inline:6px}
+.tools {gap:4px 8px; margin-inline:-8px}
+.tools button {padding:8px; font-size:13px; font-weight:500; min-height:38px}
+.tools button:hover,#overview:hover,#theme:hover {color:var(--accent)}
+.tools svg {width:16px; height:16px}
+.tools button:last-child {margin-inline-start:auto}
+.chat,.box,blockquote {background:var(--tint); padding:16px; border-radius:12px; min-width:0}
+.chat p,.box p,.review p {color:var(--ink)}
+.chat>*+*,.blocks>*+*,details[open] summary+* {margin-top:12px}
+.chat small {display:block}
+.review {border-top:1px solid var(--edge); padding-top:14px}
+.review h3 {flex:1}
+.review p.warning,.warning {color:var(--warn)}
+img {display:block; width:100%; max-height:430px; object-fit:contain; border-radius:8px}
+figure img {margin-bottom:8px}
+.compare {display:grid; align-content:start; grid-template-columns:auto 1fr}
+.compare img {grid-column:1/-1}
+.scroll {overflow:auto}
+table {border-collapse:collapse; width:100%}
+th,td {padding:10px; text-align:start; border-bottom:1px solid var(--edge); min-width:88px}
+th {background:var(--tint)}
+iframe {width:100%; border:0; min-height:220px}
+dialog {width:min(500px,92%); max-height:82dvh; padding:24px}
+dialog .between {margin-bottom:16px; flex-wrap:nowrap}
+dialog::backdrop {background:#12132966; backdrop-filter:blur(4px)}
+#alerts:not(:empty) {position:fixed; bottom:22px; left:50%; transform:translateX(-50%); background:var(--ink); color:var(--paper); border-radius:12px; padding:16px; width:max-content; max-width:90%; box-shadow:var(--shadow); z-index:2}
+.spinner,.seal {height:44px; width:44px; border-radius:50%}
+.spinner {border:4px solid var(--edge); border-top-color:var(--accent); animation:spin 1s linear infinite}
+.seal {background:var(--tint); display:grid; place-items:center; color:var(--accent); font-size:24px}
+@keyframes spin {to{transform:rotate(360deg)}}
+@keyframes in {from{opacity:.5;transform:translateY(4px)}}
+@media (max-width:620px) {
+  header {flex-wrap:wrap; gap:6px 12px}
+  #deck {order:4; flex-basis:100%; border:0; padding:0; font-size:13px}
+  #save {font-size:12px; max-width:45%}
+  .brand {font-size:16px}
+  .brand svg {width:26px}
+  main {width:calc(100% - 24px); margin-block:12px}
+  #steps {gap:12px; margin-bottom:6px}
+  .sheet {border-radius:14px; --pad:18px}
+  #slide {gap:16px}
+  #nav {border-radius:0 0 14px 14px; padding:12px var(--pad) max(env(safe-area-inset-bottom),12px); gap:4px}
+  #nav button {padding:11px 12px}
+  .pick {padding:12px; gap:10px}
+  .tools {gap:2px; justify-content:space-between}
+  .tools button {min-height:42px}
+  .tools button:last-child {margin:0}
+  .row {gap:8px}
+}
+@media (prefers-reduced-motion: reduce) {*,*::before,*::after {animation:none!important; transition:none!important}}
