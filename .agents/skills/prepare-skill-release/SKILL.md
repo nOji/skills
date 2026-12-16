@@ -10,7 +10,7 @@ metadata:
 Run only on explicit release preparation requests.
 This is an agent-driven build without a committed script or injection markers.
 Every skill must work when installed alone from the remote repository.
-Share instructions in source, then package all required behavior inside each individual skill directory.
+Package each skill's local resources and preserve any remote workflows its definition explicitly references.
 
 ## 1. Inventory
 
@@ -32,6 +32,12 @@ Keep maintainer skills outside public discovery.
 Read all canonical inputs completely before comparing or generating.
 
 ### Exact-copy packages
+
+**Publish `plan-ahead` with its handoff guide.**
+Copy `src/skill-definitions/plan-ahead.md` unchanged to `skills/plan-ahead/SKILL.md`, the contents of `src/skill-resources/plan-ahead/` into the package root and `src/explicit-only.openai.yaml` to `agents/openai.yaml`.
+Keep the GitHub references for grilling, co-review and orchestration intact.
+These workflows supply their own runtime and review instructions.
+Do not inject those modules into the planner.
 
 **Publish `ask-out` unchanged.**
 Copy `src/skill-definitions/ask-out.md` byte-for-byte to `skills/ask-out/SKILL.md`, including its explicit-invocation frontmatter.
@@ -57,8 +63,8 @@ Include transitive dependencies.
 | Uses independent review rules | Preserve those rules without adding shared review solely because review occurs |
 
 Embed each required module exactly once per entrypoint, preserving complete meaning, coherent headings and local anchors.
-Never deduplicate across packages through shared installation paths, symlinks or instructions to fetch another skill.
-Optional integrations require a complete local fallback.
+Keep local resources independent of sibling installation paths and symlinks.
+Preserve declared GitHub workflows and their relative companion lookups without requiring local copies.
 If a required behavior cannot be packaged from canonical inputs, report the gap and leave that release incomplete.
 
 Place the runtime gate before child discovery, launch or continuation.
@@ -97,11 +103,15 @@ For **every** package, including unchanged ones, copy just its directory to a cl
 Assess that copy with no repository files, sibling skills or globally installed skills assumed.
 Check identity, exact companion copies, module completeness and uniqueness, local links and anchors.
 For composed packages verify that `SKILL.md` names required companion files without embedding harness CLI commands or local run-storage mechanics.
-Reject symlinks, package references escaping the directory and required external skill or source lookups.
-Distinguish optional invocation examples and documentation citations from required files.
+Reject symlinks and local package references escaping the directory.
+Check declared remote workflow links separately from packaged files.
 Trace each workflow from entry through completion, including failure recovery and fallbacks.
 For each delegated role verify that the standalone route supplies all necessary instructions in the prompt without assuming the child has any skill installed.
 Perform this inspection without launching children.
+
+For `plan-ahead`, verify the exact definition, `references/final-response.md` and invocation policy.
+Trace project overrides, GitHub workflow references and the handoff with and without T3.
+Model suggestions in the planner remain editable until the owner selects them.
 
 For `ask-out`, compare the complete relative path set and file bytes against the exact-copy inputs, including the invocation policy and images.
 Check for executable-bit drift, missing resources and accidental extra modules.
@@ -109,7 +119,7 @@ Verify that automatic invocation is disabled where supported and that the standa
 Run `node scripts/ask.mjs validate` with each bundled JSON example from the isolated copy.
 This check must not create sessions, start servers, download software or send notifications.
 
-For delegating skills check runtime ordering, parent and child instruction placement, explicit harness and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
+For skills that delegate directly, check runtime ordering, parent and child instruction placement, explicit harness and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
 For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both session modes where supported and explicit handling of host restrictions.
 Check each definition's own invariants, including these current examples:
 

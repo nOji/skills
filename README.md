@@ -12,12 +12,15 @@ The [installer](./install.sh) uses [Vercel's Skills CLI](https://github.com/verc
 ## Included skills
 
 This GitHub repository distributes [Agent Skills](https://agentskills.io/) for Codex and Claude Code.
+New skills become installable when their generated packages are published under `skills/` on `main`.
 
 | Skill | Purpose |
 | --- | --- |
+| [`ask-out`](./skills/ask-out/SKILL.md) | Collects answers from an outside decision-maker through a temporary questionnaire. |
 | [`co-implement`](./skills/co-implement/SKILL.md) | Supervises one implementor across review and revision rounds. |
 | [`co-review`](./skills/co-review/SKILL.md) | Requests an independent review, verifies each finding, and iterates until both agents agree or a user decision is required. |
 | [`delegate-ui`](./skills/delegate-ui/SKILL.md) | Keeps feature logic with the parent, delegates presentation and visual design to a child agent, and checks functional integration. |
+| [`plan-ahead`](./skills/plan-ahead/SKILL.md) | Authors a multi-session execution plan and an editable orchestration prompt. |
 | [`orchestrate`](./skills/orchestrate/SKILL.md) | Runs an ordered queue of delegated tasks in user-approved batches without acting as the implementer or reviewer. |
 
 Each skill is designed for explicit user invocation, and the bundled Codex policy disables implicit invocation.
@@ -74,7 +77,9 @@ The Vercel installer supports many agents, but these particular workflows have a
 - Allow the supervising agent to manage long-running child processes asynchronously and, when the parent is Codex, request its documented host-shell approval.
 
 The skills perform live availability and model checks before delegating.
-Every skill requires explicit user selections for the child harness and model, plus effort and speed wherever supported; existing user selections are reused without default recommendations.
+Delegation requires user selections for the child harness and model, plus effort and speed wherever supported.
+`plan-ahead` suggests editable settings and loads grilling, co-review and orchestration from GitHub as needed.
+It honors project-local `init-plan` and `oneaff-plan` overrides.
 An installed skill cannot provide credentials, usage quota, or a missing coding-agent CLI.
 
 ## Review sessions
@@ -99,16 +104,23 @@ src/
   claude.md                      # Guidance only for a Claude Code parent agent
   child-runtime.md               # Chooses orchestrator tools or harness CLIs
   delegation.md                  # Runtime-independent delegation and ownership rules
-  harness-cli.md                 # Child CLI commands and local run records, shipped beside each SKILL.md
+  harness-cli.md                 # Child CLI commands and local run records for delegating skills
   review-protocol.md             # Shared review dialogue, continuity, and completion rules
   explicit-only.openai.yaml
   skill-definitions/
+    ask-out.md
     co-implement.md
     co-review.md
     delegate-ui.md
+    plan-ahead.md
     orchestrate.md
+  skill-resources/               # Companion files for individual skills
 
-skills/                              # Generated and committed
+skills/                              # Generated layout at release
+  ask-out/
+    SKILL.md
+    agents/openai.yaml
+    ...                              # Questionnaire app and resources
   co-implement/
     SKILL.md                         # Definition plus embedded shared modules
     harness-cli.md
@@ -127,6 +139,10 @@ skills/                              # Generated and committed
     codex.md
     claude.md
     agents/openai.yaml
+  plan-ahead/
+    SKILL.md
+    references/final-response.md
+    agents/openai.yaml
   orchestrate/
     SKILL.md                         # Definition plus embedded shared modules
     harness-cli.md
@@ -144,8 +160,8 @@ Orchestrator-tool runs use tool-managed threads and task results directly, witho
 `src/review-protocol.md` is the single source of truth for review evidence, dialogue, continuity, ownership, and completion.
 The two parent-agent guides contain only CLI-runtime behavior that changes because Codex or Claude Code loaded the skill; commands for invoking supported products as child harnesses remain in `src/harness-cli.md`.
 Before a release, an AI agent inventories every canonical skill definition, then compares Git history and uncommitted changes to determine which outputs are missing or stale.
-When regeneration is needed, it combines each canonical definition with its required runtime, delegation, and review modules inside the generated `SKILL.md`, and copies `harness-cli.md` and both parent-agent guides beside it.
-In the CLI runtime, each generated entrypoint directs Codex or Claude Code to read `harness-cli.md` and exactly the one parent guide that matches itself.
+For skills that delegate directly, it combines the definition with the required shared modules and copies the CLI and parent guides beside it.
+It copies `ask-out` and `plan-ahead` with their own resources unchanged.
 There is intentionally no committed build script or injection marker, so formatting may vary between release-preparation runs while the complete source meaning must remain intact.
 Every definition under `src/skill-definitions/` is publishable, and its canonical name determines its generated directory and public entrypoint.
 The source inventory determines the complete public skill set, so new definitions are included without updating a fixed release allowlist.
@@ -153,7 +169,7 @@ Shared modules are included according to each definition's workflow; delegate-ui
 
 ## Maintainer workflow
 
-1. Edit `src/child-runtime.md`, `src/delegation.md`, `src/harness-cli.md`, `src/review-protocol.md`, one of the two parent-agent guides, `src/explicit-only.openai.yaml`, or a file under `src/skill-definitions/`.
+1. Edit the relevant shared sources, definitions in `src/skill-definitions/` or companion files in `src/skill-resources/`.
 2. Invoke the repository owner's project-local `prepare-skill-release` skill.
 3. Let that agent inventory every source definition, inspect both Git history and uncommitted changes, and skip regeneration for outputs that are already semantically aligned.
 4. When generation is needed, let the agent combine the canonical inputs semantically, copy the parent-agent guides, and create missing or refresh stale generated skill directories.
@@ -162,6 +178,7 @@ Shared modules are included according to each definition's workflow; delegate-ui
 7. Commit both the source changes and any regenerated `skills/` output.
 
 During ordinary development, never edit `skills/` directly.
+Publish the generated `co-review` and `orchestrate` workflows on `main` before rolling out project planners that depend on new workflow behavior.
 
 ## Publish this repository
 
