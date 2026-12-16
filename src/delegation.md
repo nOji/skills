@@ -8,7 +8,8 @@ Retain discovery errors and briefly explain unavailable harnesses.
 Authentication and catalog access cannot establish execution quota or model access.
 
 Require explicit harness and model selections plus effort and speed wherever supported.
-Reuse choices supplied by the user or an approved orchestration plan.
+Reuse explicit choices in the user's prompt, approved orchestration plan or applicable global agent instructions.
+Task-specific choices take precedence over standing preferences.
 Ask only for missing choices and wait before launch.
 Use a compact menu with display names, one line per harness, shortlisting large model families.
 Never recommend defaults, infer choices from saved settings or switch selections independently.
@@ -20,8 +21,8 @@ Report any model substitution revealed by runtime metadata.
 Carry authorized full host access through all rounds and nested reviews, including local services, Docker and networking, without repeated approval questions.
 Honor user restrictions and enforced host or organization policy.
 
-Use the actual task directory.
-For an assigned Git worktree, resolve its absolute path before delegation, launch and resume there, and include that absolute path and worktree instruction in every child prompt.
+Resolve the actual task directory before delegation, using the parent's checkout unless the user assigned another.
+For a linked Git worktree, launch and resume there and include its absolute path and worktree instruction in every child prompt.
 Require children to forward that path and instruction recursively unless the user assigns another worktree.
 
 Preserve each child's normal identity, environment, login, configuration, system prompt, memory, context, compaction, session persistence, skills, plugins and integrations unless explicitly overridden.
@@ -51,14 +52,14 @@ Verify the actual child version can invoke the enabled entrypoint in this worksp
 Parent visibility or file existence alone is insufficient.
 On loading failure, report it and use the workflow's embedded alternative.
 Never install, enable or disguise an unavailable skill.
-Forward approved reviewer settings, continuity and access as user decisions.
+Forward approved reviewer settings, continuity, thread creation requests and access as user decisions.
 Invocation alone grants no permissions.
 
 ## 4. Run records and ownership
 
 Keep separate runtime records for each task, role, round and nested review.
 Pass prompts directly without prompt files.
-Read only final responses or bounded failure diagnostics after exit, never streamed transcripts.
+Once a round finishes, read only its final response or bounded failure diagnostics, never streamed transcripts.
 
 Capture content baselines before implementation and each reviewer round without dumping source into parent context.
 Keep staged and unstaged changes separate, comparing an unborn repository's index against the empty tree.
@@ -98,6 +99,6 @@ Report the actual blocker and progress.
 Offer another available harness before offering to take over yourself.
 Wait for authorization to change harness or role.
 A new harness needs a fresh brief because session IDs are not portable.
-Cancel only by runtime task handle or verified task-specific process ID, never by broad process name.
+Cancel only the verified task, run or process by its exact identifier, never by broad process name.
 
 In orchestration, stop new launches and settle active work before presenting blockers.

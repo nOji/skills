@@ -6,7 +6,7 @@ description: Implement a complete feature as the parent agent while delegating o
 # Implement the feature and delegate its UI
 
 You own delivery, feature logic, data and functional review.
-One child owns presentation and visual design within the user's requirements.
+Keep one UI worker in a continuous session for presentation and visual design within the user's requirements.
 
 ## 1. Select the UI worker
 
@@ -46,7 +46,7 @@ Adapt this template with actual contracts and task details:
 > Remove completed placeholders and report unfinished UI work or unmet prerequisites.
 
 Retain the UI session ID.
-Wait for exit before inspecting changes or editing handed-off regions.
+Wait for the handoff round to finish before inspecting changes or editing handed-off regions.
 
 ## 4. Review functionality and iterate
 

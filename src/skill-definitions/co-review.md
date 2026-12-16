@@ -25,7 +25,7 @@ Launch the reviewer in normal mode with the no-repair instructions.
 
 ## 3. Resolve and report
 
-Wait for exit, read the final response and check for unintended reviewer edits.
+Wait for the reviewer round to finish, read its final response and check for unintended edits.
 Now inspect the work and run the mutual-agreement loop through final-state review.
 Apply the protocol's ownership rules throughout, including serialized staging.
 

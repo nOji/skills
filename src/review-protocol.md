@@ -15,10 +15,12 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 ## Review continuity
 
-Before the first child reviewer launch, ask in plain text for any missing continuity choice alongside other missing reviewer settings.
-Reuse approved choices, observe [child runtime](#child-runtime) restrictions and forward continuity to nested reviews.
-Parent reviewers skip this choice.
-Always continue the author session.
+Keep the author session continuous, even with fresh reviewers.
+Skip reviewer selection when the parent reviews.
+For a child reviewer, honor the user's explicit continuity choice in the prompt, approved plan or applicable global agent instructions.
+Otherwise ask in plain text alongside missing reviewer settings before the first launch.
+Explain the available [child runtime](#child-runtime) routes without defaulting to the host's preference.
+Forward the choice and any explicit thread request to nested reviews.
 
 - **Continuous** keeps one reviewer session across rounds, retaining reasoning and usually reducing cost.
 - **Fresh each round** limits anchoring by starting a new reviewer session each round.

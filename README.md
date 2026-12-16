@@ -1,24 +1,21 @@
 # Agent Harness Skills
 
-Install all skills globally for Codex and Claude Code, using `~/.agents/skills/` as the canonical location and symlinks for both agents:
+Install every skill in this repository plus Matt Pocock's [`grilling`](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) globally for Codex and Claude Code without prompts.
 
 ```bash
-npx skills@latest add nOji/skills --skill '*' --agent codex --agent claude-code --global --yes
+installer="$(curl -fsSL https://raw.githubusercontent.com/nOji/skills/main/install.sh)" && bash -c "$installer"
 ```
 
-A collection of user-invoked [Agent Skills](https://agentskills.io/) for delegating coding work to Codex or Claude Code.
-
-This repository is designed for installation through Vercel's [`skills` CLI](https://github.com/vercel-labs/skills).
-It is a GitHub-hosted skill collection, not an npm package and not a native Claude Code plugin.
-
-> [!IMPORTANT]
-> Before publishing, replace every `nOji/skills` placeholder in this README with the final GitHub repository slug.
+From a local checkout, run `bash install.sh`.
+The [installer](./install.sh) uses [Vercel's Skills CLI](https://github.com/vercel-labs/skills/blob/main/docs/commands.md) to install the published skills in `~/.agents/skills/` for Codex and symlink them into `~/.claude/skills/` for Claude Code.
 
 ## Included skills
 
+This GitHub repository distributes [Agent Skills](https://agentskills.io/) for Codex and Claude Code.
+
 | Skill | Purpose |
 | --- | --- |
-| [`co-implement`](./skills/co-implement/SKILL.md) | Delegates one implementation to a child coding-agent CLI, then reviews and iterates on the result. |
+| [`co-implement`](./skills/co-implement/SKILL.md) | Supervises one implementor across review and revision rounds. |
 | [`co-review`](./skills/co-review/SKILL.md) | Requests an independent review, verifies each finding, and iterates until both agents agree or a user decision is required. |
 | [`delegate-ui`](./skills/delegate-ui/SKILL.md) | Keeps feature logic with the parent, delegates presentation and visual design to a child agent, and checks functional integration. |
 | [`orchestrate`](./skills/orchestrate/SKILL.md) | Runs an ordered queue of delegated tasks in user-approved batches without acting as the implementer or reviewer. |
@@ -80,6 +77,18 @@ The skills perform live availability and model checks before delegating.
 Every skill requires explicit user selections for the child harness and model, plus effort and speed wherever supported; existing user selections are reused without default recommendations.
 An installed skill cannot provide credentials, usage quota, or a missing coding-agent CLI.
 
+## Review sessions
+
+The parent asks whether to reuse one reviewer or start fresh each round unless the prompt, approved plan or global agent instructions already specify a choice.
+In T3 Code, fresh reviews use a new subagent each round.
+Continuous reviewers and implementors each use a dedicated top-level thread when requested and supported.
+The parent waits for each round and sends follow-ups to the same continuous thread.
+
+You can set a standing preference in your global agent instructions.
+
+> Use continuous sessions for independent reviews unless I ask for fresh reviewers.
+> In T3 Code, create a new top-level thread for each continuous reviewer or implementor, including UI workers, and reuse it across rounds.
+
 ## Repository design
 
 Canonical maintainer sources and public installation files are deliberately separate:
@@ -133,7 +142,6 @@ Otherwise it reads the adjacent `harness-cli.md` and its matching parent guide.
 `src/harness-cli.md` is the single source of truth for child CLI command forms and local run-artifact storage.
 Orchestrator-tool runs use tool-managed threads and task results directly, without creating local run directories or copying conversations and results into files.
 `src/review-protocol.md` is the single source of truth for review evidence, dialogue, continuity, ownership, and completion.
-Before the first reviewer round, reviewer-using workflows ask whether the reviewer should continue one session across rounds or start fresh each round, and both runtimes support either choice.
 The two parent-agent guides contain only CLI-runtime behavior that changes because Codex or Claude Code loaded the skill; commands for invoking supported products as child harnesses remain in `src/harness-cli.md`.
 Before a release, an AI agent inventories every canonical skill definition, then compares Git history and uncommitted changes to determine which outputs are missing or stale.
 When regeneration is needed, it combines each canonical definition with its required runtime, delegation, and review modules inside the generated `SKILL.md`, and copies `harness-cli.md` and both parent-agent guides beside it.
@@ -160,7 +168,7 @@ During ordinary development, never edit `skills/` directly.
 No npm publication, marketplace submission, Changesets setup, or plugin manifest is required.
 Once the repository is public on GitHub, users can install directly from its `nOji/skills` slug.
 
-1. Choose the final GitHub owner and repository name, then replace the README placeholders.
+1. Verify that the README and installer use the correct GitHub owner and repository name.
 2. In GitHub, create an empty public repository without generating another README, license, or `.gitignore`.
 3. Initialize and push this working draft when you are ready:
 

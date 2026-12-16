@@ -19,6 +19,7 @@ Apply the embedded [review protocol](#review-protocol) only to requested reviews
 Enumerate the requested series from the task documents without redefining tasks.
 Resolve only missing dependencies, file and resource ownership, implementor settings including requested per-task overrides, scheduling, tracking, outcome-log and commit conventions.
 Use runtime discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
+Keep one continuous implementor session per task through fixes, tracking and finalization.
 Leave product decisions to implementors unless needed to start the plan.
 Keep successful discovery and configuration preservation silent.
 Avoid inspecting, mentioning or asking about memory settings unless requested or needed to diagnose a specific launch failure.
@@ -50,11 +51,12 @@ Place stops between complete steps, keeping combined reviews and commits togethe
 
 For requested reviews only, check host restrictions before confirmation and honor explicit route preferences.
 Both routes use the selected reviewer and mutual agreement.
-If the host forbids resuming an implementor with a review request, propose the relayed route in the Review field.
+Propose the relayed route if the host forbids the follow-up or the implementor cannot run the selected reviewer with the approved continuity.
+In T3, relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
 If that conflicts with an explicit preference, explain the restriction and obtain a supported choice before confirmation.
 Designate one author session for combined responses and cross-task fixes.
 
-- Prefer resuming the original implementor with an installed, enabled `co-review` when the child can invoke it and run its reviewer.
+- Prefer resuming the original implementor with an installed, enabled `co-review` only when it can run its reviewer and you can wait for the full exchange.
   Check the actual child environment under the delegation rules without installing, rebuilding or reconfiguring anything.
 - Otherwise relay the exchange yourself using the embedded protocol.
   This route works with only `orchestrate` installed.
@@ -75,12 +77,13 @@ Do not add a heading, task table, introductory or closing narration, repeated mo
 - 🔀 **Schedule / stop:** <dependency order or parallel groups> · <stopping boundary>
 - 💾 **Commit:** each completed step · no pushes
 - 🔓 **Access:** <full host or requested restrictions>
-- ⏳ **Wait / reads:** any child exit · quiet otherwise · plan/session documents + final reports
+- ⏳ **Wait / reads:** any round completion · quiet otherwise · plan/session documents + final reports
 
 Approve this run and per-step local commits?
 
 Use actual run settings.
-Show requested coverage, reviewer settings, continuity and route only in the Review field.
+Show review coverage, reviewer settings, reviewer continuity and review route only in the Review field.
+For T3, specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
 Adapt the Commit field and question to an explicit commit-policy override.
 Keep complete task names, per-task overrides, grouped-step finalizers, and shared-resource constraints in the orchestration record.
 Link that record from the relevant field when the settings cannot fit.
@@ -112,12 +115,12 @@ All implementors must wait for their authorized commit turn.
 
 Dispatch all ready work asynchronously.
 Then wait quietly for **any** active run to finish or for user steering, cancellation or status requests.
-Where only bounded per-handle waits exist, cycle blocking waits across handles using lifecycle status alone.
-Re-enter the wait on timeout or still-running status.
+Follow the child runtime's wait and wake-up instructions for each run, including when a timeout requires yielding the turn.
+Where only bounded blocking waits exist, cycle them across active handles using lifecycle status alone.
 Never infer progress from files, Git, tracking documents, response existence or streams.
 Avoid narration of unchanged status, elapsed time, edits or missing responses.
 
-After each exit read only that run's final response or bounded failure diagnostic.
+After each round read only that run's final response or bounded failure diagnostic.
 Update its record, dispatch newly ready work within the approved batch and resume waiting.
 Apply these readiness rules:
 
@@ -131,10 +134,11 @@ Apply these readiness rules:
 ### Implementor-managed co-review
 
 Resume the original implementor with the explicit skill invocation, task scope, selected reviewer harness, model, effort, speed and continuity.
-Forward authorized access, concurrency constraints and commit restrictions as approved decisions.
+Forward any explicit request for a reviewer thread along with approved access, concurrency constraints and commit restrictions.
 The implementor owns fixes and rebuttals.
 Keep the task in `reviewing` or `fixing` until its mutual-agreement report accounts for every finding and covers the final state.
-Resume it for incomplete reports, including generic success claims with outstanding items.
+A turn that yields pending a reviewer wake-up is interim.
+Only resume the implementor for an incomplete final report, including a generic success claim with outstanding items, once the exchange has settled.
 
 If the skill fails to load, preserve the work and report the failure.
 Relay with the same reviewer selection unless that conflicts with an explicit route preference, in which case resolve the choice first.

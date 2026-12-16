@@ -5,7 +5,7 @@ description: Delegate one implementation to Codex or Claude Code, then independe
 
 # Supervise one implementation
 
-You supervise and review one child implementor.
+You supervise and review one implementor in a continuous session.
 Use [supervisor sign-off](#supervisor-sign-off) in the [review protocol](#review-protocol).
 
 ## 1. Delegate before studying
@@ -21,7 +21,7 @@ Request changed-file and incomplete-work reporting as needed for supervision.
 ## 2. Wait and review
 
 Briefly announce the harness, model and task.
-Wait for exit before inspecting changes or starting review.
+Wait for the implementation round to finish before inspecting changes or starting review.
 Read the final response, then inspect every task-owned change against the initial baseline and previous round boundary.
 Independently verify claims and relevant dependencies under the protocol's evidence and ownership rules.
 
