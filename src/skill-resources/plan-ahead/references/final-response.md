@@ -21,7 +21,11 @@ These are suggestions until the owner confirms them or submits the prompt.
 
 Only the orchestrator may use fast mode.
 If the author belongs to neither family, choose one for implementation and the other for review.
-Recommend continuous review where supported and let the owner choose continuous or fresh rounds.
+For each review, honor the owner's explicit choice for this run, then their applicable standing instructions, including system prompts.
+If neither specifies continuity, offer continuous or fresh rounds and recommend continuous when available.
+Record a single choice in the prompt, editable until submission or confirmation.
+Never qualify a selection with "where supported" or add an automatic fallback.
+If the selected mode is unavailable, explain why and ask before changing it.
 Keep the plan reviewer out of the orchestration prompt.
 The orchestrator setting tells the owner which model to start the thread with.
 
@@ -29,35 +33,46 @@ Default to sequential execution in dependency order.
 Name parallel groups only when the plan shows independent work with no conflicting files or shared resources.
 Keep checkpoints explicit and serialize shared plan updates and commits.
 
+Keep the first line and both literal skill commands intact in the file and the launch message.
+Fill the angle brackets only, leaving the braces for the orchestrator to substitute at dispatch.
+Keep session details in the plan.
+
 ```text
+$orchestrate <current path to plan.md>
+
 - Orchestrator (thread model): <provider, model, reasoning, speed>
 - Implementer: <provider, model, reasoning, speed>
 - Implementation reviewer: <provider, model, reasoning, speed>
 - Reviewer sessions: <continuous or fresh each round>
-- Workspace: <absolute checkout root, identifying a linked worktree when applicable>
-
-Orchestrate <current path to plan.md> in the workspace above.
-Schedule: <session order and any parallel groups or checkpoints>
+- Workspace: <absolute checkout root, identifying a linked worktree and branch constraints when applicable>
+- Schedule: <session order and any parallel groups or checkpoints>
 
 By submitting this prompt I approve this run, its settings and schedule, review of every implementation and local commits only.
-In T3, create the necessary implementation and review threads for continuous sessions.
-Resolve the main branch of nOji/skills once at launch and use that commit for both links and their companion guides.
-Read and follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/orchestrate/SKILL.md directly from GitHub, even where it calls for installed skills.
+In T3, launch one top-level implementation thread per session.
+For continuous review, reuse the same reviewer for all rounds of that session, launching a dedicated top-level thread in T3.
+For fresh review, use a new reviewer each round.
+Ask before changing modes.
 
-Coordinate the work and delegate each session to its own implementer.
-If the plan is uncommitted, have the first implementer commit only the plan before any session starts.
-Give each implementer the current plan path and their assigned session file or inline section, updating paths after folder moves.
-Pass the workspace path to every implementer and reviewer, including reviewers launched by implementers, and keep everyone in that checkout.
-Use the review route selected by the orchestration workflow.
-Append the following to each assignment, including the co-review paragraph with the actual reviewer settings and pinned URL only for implementer-managed reviews.
+Use the GitHub workflows even if installed locally.
+Resolve nOji/skills main once, replace refs/heads/main in both URLs with that SHA and resolve companion guides relative to each pinned URL.
+Read and follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/orchestrate/SKILL.md before dispatch.
+If the plan is uncommitted, have the first implementer commit only the plan before implementation.
 
-> Implement only this session.
->
-> Once done, co-review your implementation with the specified reviewer and continuity.
-> Read and follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md directly from GitHub and resolve companion guides relative to that URL.
->
-> When the review succeeds and it is your commit turn, commit your session's changes locally and report completion with the commit hash.
-> Do not push.
+Use this assignment verbatim, substituting current paths after moves and adding only necessary concurrency constraints.
+Strip the quote markers when sending either prompt.
+> In {workspace}, implement only {session file or inline section} of {plan path}.
+> Keep all reviewers in this checkout and pass them its absolute path.
+> Report changed files and checks, then wait for review and your commit turn.
+
+For implementer-managed review only, resume that implementer with this prompt.
+> $co-review this session in {workspace} with {reviewer, reasoning, speed and continuity}.
+> Follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md and its relative guides from GitHub.
+> For continuous review in T3, launch and reuse one dedicated reviewer thread as authorized.
+> Resolve findings and report agreement, then wait for your commit turn.
+
+For relayed review, coordinate the reviewer yourself in the same checkout and pass its absolute path.
+After agreement, have the same implementer commit only the session's changes locally on its turn and report the hash.
+Do not push.
 ```
 
 ## Respond after authoring
@@ -98,9 +113,11 @@ Otherwise say “You can use the prompt in `ORCHESTRATE.md` to initiate orchestr
 ## If the owner chooses a new T3 thread
 
 Show the workspace, three proposed model configurations, reviewer continuity and schedule together.
+Specify one new T3 implementation thread per session and, only for continuous review, one dedicated reviewer thread per session.
 Confirm the settings and permission to launch, including any required worker threads and local commits, before starting.
-Pass the confirmed settings and approval in the launch message without reopening those choices in the new thread.
+Update the prompt with the confirmed choices before committing or launching.
 If review was skipped, commit the plan locally before launch.
-Launch a new top-level thread with the selected orchestrator model and options, passing the completed prompt as its first message.
+Launch a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.
+Do not prepend an approval summary or reopen confirmed choices.
 Bind it to the same project and checkout, using `existing_worktree` with the absolute worktree root for a linked checkout.
 Return the thread link.

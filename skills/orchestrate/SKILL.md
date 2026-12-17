@@ -118,6 +118,8 @@ Enumerate the requested series from the task documents without redefining tasks.
 Resolve only missing dependencies, file and resource ownership, implementor settings including requested per-task overrides, scheduling, tracking, outcome-log and commit conventions.
 Use runtime discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
 Keep one continuous implementor session per task through fixes, tracking and finalization.
+In T3, use `t3_thread_launch` for each implementor from the first round, even with fresh reviewers or reviews off.
+Obtain any missing thread permission before dispatch.
 Leave product decisions to implementors unless needed to start the plan.
 Keep successful discovery and configuration preservation silent.
 Avoid inspecting, mentioning or asking about memory settings unless requested or needed to diagnose a specific launch failure.
@@ -148,14 +150,21 @@ Place stops between complete steps, keeping combined reviews and commits togethe
 ## 2. Select the review route
 
 For requested reviews only, check host restrictions before confirmation and honor explicit route preferences.
+Use the user's task-specific choice of continuous or fresh review, then applicable standing instructions, including system prompts.
+Ask if neither settles the choice.
+If the selected mode is unavailable, obtain a new choice before dispatch.
 Both routes use the selected reviewer and mutual agreement.
 Propose the relayed route if the host forbids the follow-up or the implementor cannot run the selected reviewer with the approved continuity.
 In T3, relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
-If that conflicts with an explicit preference, explain the restriction and obtain a supported choice before confirmation.
+If relaying conflicts with an explicit route preference, explain the restriction and obtain a supported choice before confirmation.
+For continuous T3 review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
+Use `delegate_task` for fresh T3 reviewers only.
+Passing prior findings to a new reviewer still counts as fresh review.
 Designate one author session for combined responses and cross-task fixes.
 
-- Prefer resuming the original implementor with an installed, enabled `co-review` only when it can run its reviewer and you can wait for the full exchange.
-  Check the actual child environment under the delegation rules without installing, rebuilding or reconfiguring anything.
+- Prefer resuming the original implementor with `co-review` only when it can run its reviewer and you can wait for the full exchange.
+  For a GitHub workflow supplied in the approved prompt, skip installed skill discovery and forward its literal command and pinned URL.
+  Otherwise check the installed entrypoint in the actual child environment under the delegation rules.
 - Otherwise relay the exchange yourself using the embedded protocol.
   This route works with only `orchestrate` installed.
 
@@ -199,7 +208,9 @@ Maintain a compact record per task:
 - State: `waiting`, `implementing`, `reviewing`, `fixing`, `finalizing`, `done`, `blocked`, or `failed`.
 
 Capture ownership baselines before launches, using one initial batch boundary with distinct ownership records for simultaneous tasks.
-Use minimal prompts with task-specific review assignments, ownership, shared-resource constraints and commit timing.
+Use the approved assignment template verbatim when supplied, filling its placeholders and adding only required coordination constraints.
+Otherwise give the task document, assigned session and only missing execution context.
+Do not restate plan instructions or describe other sessions.
 For concurrent work include:
 
 > Other tasks are running in this checkout.
@@ -232,6 +243,7 @@ Apply these readiness rules:
 ### Implementor-managed co-review
 
 Resume the original implementor with the explicit skill invocation, task scope, selected reviewer harness, model, effort, speed and continuity.
+Use the approved review prompt verbatim after substitution, starting with `$co-review` for the GitHub workflow.
 Forward any explicit request for a reviewer thread along with approved access, concurrency constraints and commit restrictions.
 The implementor owns fixes and rebuttals.
 Keep the task in `reviewing` or `fixing` until its mutual-agreement report accounts for every finding and covers the final state.
