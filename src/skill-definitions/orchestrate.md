@@ -1,6 +1,7 @@
 ---
 name: orchestrate
-description: Run an existing task series through Codex or Claude Code with an approved dependency schedule, optional parallel execution, opt-in reviews, and commits after completed steps.
+description: Coordinate a task series in T3 Code with an approved schedule, optional parallel work, opt-in reviews and authorized commits.
+compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Coordinate a task series
@@ -11,16 +12,16 @@ Never reason through implementation, decide technical findings or inspect source
 Read only governing instructions, task or plan documents, dependency and ownership records, session tracking, mechanical Git metadata and completed runs' final reports or bounded failure diagnostics.
 Capture baselines mechanically without exposing content.
 
-Choose the [child runtime](#child-runtime) and follow the [delegation rules](#delegation-rules).
+Follow the [child runtime](#child-runtime) and the [delegation rules](#delegation-rules).
 Apply the embedded [review protocol](#review-protocol) only to requested reviews.
 
 ## 1. Agree on the run
 
 Enumerate the requested series from the task documents without redefining tasks.
 Resolve only missing dependencies, file and resource ownership, implementor settings including requested per-task overrides, scheduling, tracking, outcome-log and commit conventions.
-Use runtime discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
+Use T3 discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
 Keep one continuous implementor session per task through fixes, tracking and finalization.
-In T3, use `t3_thread_launch` for each implementor from the first round, even with fresh reviewers or reviews off.
+Use `t3_thread_launch` for each implementor from the first round, even with fresh reviewers or reviews off.
 Obtain any missing thread permission before dispatch.
 Leave product decisions to implementors unless needed to start the plan.
 Keep successful discovery and configuration preservation silent.
@@ -57,10 +58,10 @@ Ask if neither settles the choice.
 If the selected mode is unavailable, obtain a new choice before dispatch.
 Both routes use the selected reviewer and mutual agreement.
 Propose the relayed route if the host forbids the follow-up or the implementor cannot run the selected reviewer with the approved continuity.
-In T3, relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
+Relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
 If relaying conflicts with an explicit route preference, explain the restriction and obtain a supported choice before confirmation.
-For continuous T3 review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
-Use `delegate_task` for fresh T3 reviewers only.
+For continuous review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
+Use `delegate_task` for fresh reviewers only.
 Passing prior findings to a new reviewer still counts as fresh review.
 Designate one author session for combined responses and cross-task fixes.
 
@@ -81,7 +82,7 @@ Do not add a heading, task table, introductory or closing narration, repeated mo
 
 - 🎯 **Scope:** <plan link> · <requested task range>
 - 📁 **Workspace:** <absolute path>
-- 🤖 **Implementor:** <harness/model> · <effort> · <speed>
+- 🤖 **Implementor:** <provider/model> · <effort> · <speed>
 - 🔍 **Review:** OFF · not requested
 - 🔀 **Schedule / stop:** <dependency order or parallel groups> · <stopping boundary>
 - 💾 **Commit:** each completed step · no pushes
@@ -92,11 +93,11 @@ Approve this run and per-step local commits?
 
 Use actual run settings.
 Show review coverage, reviewer settings, reviewer continuity and review route only in the Review field.
-For T3, specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
+Specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
 Adapt the Commit field and question to an explicit commit-policy override.
 Keep complete task names, per-task overrides, grouped-step finalizers, and shared-resource constraints in the orchestration record.
 Link that record from the relevant field when the settings cannot fit.
-Use the established tracking location or the selected runtime's run records for that record.
+Use the established tracking location or T3 run records for that record.
 If higher-priority instructions require an approval-source explanation, append only one short sentence and include it in the same word limit.
 Reuse approval of this exact plan rather than asking again.
 
@@ -144,7 +145,7 @@ Apply these readiness rules:
 
 ### Implementor-managed co-review
 
-Resume the original implementor with the explicit skill invocation, task scope, selected reviewer harness, model, effort, speed and continuity.
+Resume the original implementor with the explicit skill invocation, task scope, selected reviewer provider, model, effort, speed and continuity.
 Use the approved review prompt verbatim after substitution, starting with `$co-review` for the GitHub workflow.
 Forward any explicit request for a reviewer thread along with approved access, concurrency constraints and commit restrictions.
 The implementor owns fixes and rebuttals.
@@ -154,7 +155,7 @@ Only resume the implementor for an incomplete final report, including a generic 
 
 If the skill fails to load, preserve the work and report the failure.
 Relay with the same reviewer selection unless that conflicts with an explicit route preference, in which case resolve the choice first.
-Use failure recovery for harness, model, access or quota errors instead of changing routes.
+Use failure recovery for provider, model, access or quota errors instead of changing routes.
 
 ### Orchestrator-mediated review
 

@@ -1,46 +1,35 @@
 # Child runtime
 
-Before child discovery or launch, look up `orchestrator_capabilities`, including deferred tools and MCP prefixes such as `mcp__t3-code__` or `mcp__t3_code__`.
-Load its schema and attempt one direct call before concluding it is absent.
-Use orchestrator tools on success, otherwise harness CLIs.
-Keep that runtime for all launches, continuations and nested reviews you run.
+Delegation requires T3 Code.
+Find and call `orchestrator_capabilities` before selecting agents, including deferred or namespaced tools.
+Reuse the result and offer only available provider instances, models, options and runtime modes for the requested role.
+Use T3 tools for all launches, continuations and nested reviews.
+If discovery fails or a required tool is unavailable, report the blocker before dispatch.
 
-## Orchestrator tools
-
-Reuse the successful discovery response.
-Offer only listed provider instances, models, options and runtime modes.
-Use the corresponding tools from the same server under the host's routing and lifecycle rules.
-Skip `harness-cli.md`, `codex.md` and `claude.md`.
-
-Request `runtimeMode: "full-access"` when authorized, listed and within the parent's permissions.
+Request `runtimeMode: "full-access"` only when listed, authorized and within the parent's permissions.
 Otherwise report the narrower mode before launch.
 Give each launch or continuation a unique `clientRequestId` stable across retries.
-Use only tool-managed run records.
-Never create local run directories or export conversations, summaries, metadata or diagnostics.
-Pending child runs delay completion.
-Outside T3, use the host's supported session controls for the selected continuity.
+Use T3's run records without exporting conversations or creating local run directories.
+Wait for all pending work before reporting completion.
 
-### Choose the T3 session before launch
+## Choose the session before launch
 
-- **Fresh** uses a new subagent for each round, including every delegated review or re-check.
-- **Continuous** uses one dedicated top-level thread per task and role from the first round onward.
-  This includes implementors who must return for fixes or finalization, UI workers and reviewers selected for continuous review.
+- **Fresh** starts a new review subagent for every round, including rechecks.
+- **Continuous** uses one dedicated top-level thread per assignment from the first round through finalization.
+  Use this for implementors, UI workers and reviewers selected for continuous review.
 
-Check host restrictions and tool availability before offering either route.
-A requirement to start a new `delegate_task` for every delegated review or re-check rules out resuming a review subagent.
-Offer continuous review only if the host permits user-requested top-level review threads and the parent can wait for each round.
-
-T3 requires an explicit user request to create a top-level thread.
-Only ask about reviewer continuity for a requested child reviewer whose session choice is missing.
-When both routes are available, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
-If continuity is already settled, ask only for missing thread authorization alongside other choices or in the run approval.
-Reuse explicit thread requests from the prompt, applicable global instructions or approved plan.
+Check host instructions and tool availability before offering either route.
+Offer continuous review only when the host permits user-requested top-level threads and you can wait for each round.
+Never resume a review subagent when a fresh delegate is required.
+If both review routes are available and continuity is unresolved, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
+Creating a top-level thread requires an explicit user request.
+Reuse authorization from the prompt, applicable global instructions or approved plan.
+Ask for any missing thread permission alongside the other choices or run approval.
 A generic delegation request alone does not authorize a new thread.
+If a route is unavailable, explain the conflict and obtain a supported choice before dispatch.
+Never silently change continuity or replace an author.
 
-If a requested route is unavailable, explain the conflict and obtain a supported choice before launching the affected work.
-Never silently change continuity, substitute a new author or bypass restrictions by switching runtimes.
-
-### Fresh subagents
+## Fresh subagents
 
 For each T3 delegate, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, the appropriate `role` and a self-contained minimal brief.
 Record its `childThreadId` and `taskId`.
@@ -50,7 +39,7 @@ Treat a failed task, provider error in the summary or missing final summary as p
 Cancel with `task_cancel` by `taskId`.
 Never send a review follow-up to a delegate's `childThreadId`.
 
-### Continuous T3 threads
+## Continuous threads
 
 The parent owns launch, follow-ups, waiting and cancellation for the entire exchange.
 Use thread and run IDs for these operations, keeping them separate from delegate task IDs.
@@ -89,9 +78,3 @@ If snoozing or settling is unavailable or fails, continue the workflow without r
    On cancellation, interrupt only the owned active run with `t3_thread_interrupt` by `threadId` and `runId`.
 7. Once the worker's final response is recorded and its role is complete, call `t3_thread_organize` with `action: "settle"` and its `threadId`.
    Keep the thread open across rounds and while that worker has pending work, approvals, decisions, fixes or finalization.
-
-## Harness CLIs
-
-Read the adjacent `harness-cli.md` completely before running children.
-Read only the adjacent parent guide matching the agent loading this skill, `codex.md` for Codex or `claude.md` for Claude Code.
-Other parents use their native managed asynchronous process facility without either guide.

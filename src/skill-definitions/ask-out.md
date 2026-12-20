@@ -15,7 +15,7 @@ Never start another agent, fork, scheduled model check or new integration.
 Use the bundled app.
 Resolve `ASK` to the absolute path of `scripts/ask.mjs` beside this installed skill, regardless of symlinks or working directory.
 Run `node "$ASK" help` for syntax and [operations](references/operations.md) for lifecycle and recovery.
-Keep runtime files in the harness-independent `~/.agents/skills/.ask-out/` used by the CLI.
+Keep runtime files in `~/.agents/skills/.ask-out/`.
 Leave the current project and installed package untouched by questionnaire operations.
 
 ## Make the decision easy
@@ -48,14 +48,14 @@ Exclude private conversation details, machine information, internal identifiers 
 1. Build the public deck as JSON.
    Prefer quoted stdin to temporary authoring files.
    Validate with `node "$ASK" validate -`.
-2. Inside T3, obtain the exact current environment and non-null `currentThreadId` from the host's environment and thread-list tools.
-   Never infer it from recency.
-   Check `node "$ASK" doctor --thread "$thread"`.
-   Use `--thread "$thread"` only for a verified current local thread.
-   Otherwise explain that automatic delivery is unavailable and offer manual checking before publishing.
-   Outside T3 use `--manual` and explain how to request a check.
+2. Use automatic notices only for a verified local thread.
+   For notices, obtain the current environment and non-null `currentThreadId` from `t3_environment_read` and `t3_thread_list` and verify with `node "$ASK" doctor --thread "$thread"`.
+   Never infer a thread from recency.
+   Without a verified notification target, use `--manual` and explain how to request a check.
    Never require T3 Connect, a sign-in or a global install.
 3. Run `node "$ASK" start - --thread "$thread"` or `node "$ASK" start - --manual` with the validated deck.
+   On macOS, add `--launchd` for hosts that terminate detached processes at turn end, including Claude Code hosted by T3 Code.
+   This applies to both notification modes.
    Use `--note` for minimal private decision context and dependencies useful for takeover.
    Default lifetime is 24 hours.
 4. Save the session ID in context and give the owner the complete link including its fragment, expiration and notification status.

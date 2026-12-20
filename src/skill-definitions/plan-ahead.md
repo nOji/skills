@@ -1,6 +1,7 @@
 ---
 name: plan-ahead
-description: Author a self-contained execution plan under plans/ for work handed off to fresh agents one session at a time.
+description: Write a self-contained plan under plans/ for one session at a time, with an editable prompt for T3 Code orchestration.
+compatibility: Plan authoring and manual execution are standalone. Delegated review and orchestration require T3 Code.
 disable-model-invocation: true
 ---
 
@@ -62,7 +63,7 @@ Once settled, record the rule and its consequence in Section 6 and update the af
 
 For grilling, co-review and orchestration, always use the linked GitHub instructions, even if a local copy is installed.
 At the start of each workflow, resolve its repository's `main` to a commit and replace `refs/heads/main` in the raw URL with that SHA for the run.
-Read any required companion files such as `harness-cli.md`, `codex.md` or `claude.md` relative to the pinned raw URL.
+Use the pinned instructions throughout the workflow.
 
 ## Files and lifecycle
 

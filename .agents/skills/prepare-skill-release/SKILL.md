@@ -44,7 +44,7 @@ Copy `src/skill-definitions/ask-out.md` byte-for-byte to `skills/ask-out/SKILL.m
 Copy the contents of `src/skill-resources/ask-out/` recursively into that same package root, preserving paths, bytes, executable bits and binary assets.
 Copy `src/explicit-only.openai.yaml` unchanged to `agents/openai.yaml`.
 These are its complete inputs.
-Never rewrite, reformat, compose, inject modules or add harness references, parent guides, delegation rules or the review protocol, even during forced regeneration.
+Never rewrite, reformat, compose, inject modules or add delegation rules or the review protocol, even during forced regeneration.
 Its local server, CLI and optional T3 notifications do not delegate to child agents.
 Ignore developer tests in `src/tests/` and never include caches, session data, downloaded tools or local secrets.
 Reject symlinks, path collisions or unexpected runtime artifacts in canonical resources before copying.
@@ -58,7 +58,7 @@ Include transitive dependencies.
 | Condition | Required contents of `skills/<name>/` |
 | --- | --- |
 | Always | `SKILL.md` with valid matching frontmatter and complete definition, plus `src/explicit-only.openai.yaml` copied to `agents/openai.yaml` |
-| Launches or continues children, or needs either runtime or delegation rules | Embed `src/child-runtime.md` and `src/delegation.md` in the entrypoint and copy `harness-cli.md`, `codex.md` and `claude.md` unchanged from `src/` beside it |
+| Delegates to agents in T3 Code or uses the shared delegation rules | Embed `src/child-runtime.md` and `src/delegation.md` in the entrypoint |
 | Uses shared review or either shared completion mode | Embed `src/review-protocol.md` and include its runtime and delegation dependencies |
 | Uses independent review rules | Preserve those rules without adding shared review solely because review occurs |
 
@@ -67,12 +67,9 @@ Keep local resources independent of sibling installation paths and symlinks.
 Preserve declared GitHub workflows and their relative companion lookups without requiring local copies.
 If a required behavior cannot be packaged from canonical inputs, report the gap and leave that release incomplete.
 
-Place the runtime gate before child discovery, launch or continuation.
-Orchestrator runs use embedded rules and native records alone.
-CLI runs read the adjacent CLI reference completely, plus only the matching parent guide for Codex or Claude Code.
-Other parents use their native managed facility.
-Name the companion files in the gate but keep CLI commands, local run storage and parent mechanics in the companions.
-Keep runtime-independent rules embedded.
+Place T3 capability discovery before agent selection and launch.
+Use only T3 delegation and run records.
+Treat obsolete launch instructions or undeclared companion files as structural drift.
 
 ## 3. Determine freshness
 
@@ -102,7 +99,7 @@ Do not modify canonical sources during preparation without separate authorizatio
 For **every** package, including unchanged ones, copy just its directory to a clean temporary location outside the checkout without following symlinks.
 Assess that copy with no repository files, sibling skills or globally installed skills assumed.
 Check identity, exact companion copies, module completeness and uniqueness, local links and anchors.
-For composed packages verify that `SKILL.md` names required companion files without embedding harness CLI commands or local run-storage mechanics.
+For composed packages verify that delegation stops if the required T3 tools are unavailable.
 Reject symlinks and local package references escaping the directory.
 Check declared remote workflow links separately from packaged files.
 Trace each workflow from entry through completion, including failure recovery and fallbacks.
@@ -110,7 +107,7 @@ For each delegated role verify that the standalone route supplies all necessary 
 Perform this inspection without launching children.
 
 For `plan-ahead`, verify the exact definition, `references/final-response.md` and invocation policy.
-Trace project overrides, GitHub workflow references and the handoff with and without T3.
+Trace project overrides, standalone plan authoring, pinned GitHub workflows and the T3 handoff.
 Model suggestions in the planner remain editable until the owner selects them.
 
 For `ask-out`, compare the complete relative path set and file bytes against the exact-copy inputs, including the invocation policy and images.
@@ -119,7 +116,7 @@ Verify that automatic invocation is disabled where supported and that the standa
 Run `node scripts/ask.mjs validate` with each bundled JSON example from the isolated copy.
 This check must not create sessions, start servers, download software or send notifications.
 
-For skills that delegate directly, check runtime ordering, parent and child instruction placement, explicit harness and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
+For skills that delegate directly, check T3 discovery, parent and child instruction placement, explicit provider and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
 For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both session modes where supported and explicit handling of host restrictions.
 Check each definition's own invariants, including these current examples:
 

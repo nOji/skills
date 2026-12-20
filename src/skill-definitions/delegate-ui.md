@@ -1,6 +1,7 @@
 ---
 name: delegate-ui
-description: Implement a complete feature as the parent agent while delegating only UI presentation and visual design to a user-selected child agent, then review its functional integration. Use when the user requests UI-only delegation or invokes delegate-ui.
+description: Delegate visual design and presentation to a T3 Code agent while owning feature logic, data and functional verification. Use when the user requests UI-only delegation or invokes delegate-ui.
+compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Implement the feature and delegate its UI
@@ -10,7 +11,7 @@ Keep one UI worker in a continuous session for presentation and visual design wi
 
 ## 1. Select the UI worker
 
-Choose the [child runtime](#child-runtime) and discover workers under the [delegation rules](#delegation-rules).
+Use the [child runtime](#child-runtime) to discover workers under the [delegation rules](#delegation-rules).
 You may prepare the feature while awaiting missing selections.
 Complete selection and prerequisites before launching.
 

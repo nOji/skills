@@ -1,6 +1,7 @@
 ---
 name: co-review
-description: Obtain an independent review of a plan, diff, or task output from Codex or Claude Code, then resolve findings through evidence, fixes, and rebuttals until both participants agree.
+description: Get an independent review of a plan, diff or task output in T3 Code and resolve findings with the reviewer until both agents agree.
+compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Resolve an independent review
@@ -10,7 +11,7 @@ Use the [review protocol](#review-protocol) and its [mutual-agreement loop](#mut
 
 ## 1. Configure before studying
 
-Choose the [child runtime](#child-runtime) and discover reviewers before studying the subject.
+Use the [child runtime](#child-runtime) to discover reviewers before studying the subject.
 Settle missing reviewer settings and continuity together under the [delegation rules](#delegation-rules) and review protocol.
 Honor any approved orchestration decisions and return missing choices to the coordinator when delegated.
 

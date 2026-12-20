@@ -1,6 +1,7 @@
 ---
 name: co-implement
-description: Delegate one implementation to Codex or Claude Code, then independently review and iterate on its work. Use when the user requests a supervised implementation by another agent or invokes co-implement.
+description: Supervise one implementation in T3 Code, independently verify the work and return revisions to the same agent until sign-off. Use when the user requests supervised implementation or invokes co-implement.
+compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Supervise one implementation
@@ -10,7 +11,7 @@ Use [supervisor sign-off](#supervisor-sign-off) in the [review protocol](#review
 
 ## 1. Delegate before studying
 
-Choose the [child runtime](#child-runtime) and complete implementor selection under the [delegation rules](#delegation-rules) before studying implementation files.
+Use the [child runtime](#child-runtime) to select the implementor under the [delegation rules](#delegation-rules) before studying implementation files.
 Read plan documents only far enough to identify the requested step.
 Defer implementation study until the child finishes.
 
@@ -20,7 +21,7 @@ Request changed-file and incomplete-work reporting as needed for supervision.
 
 ## 2. Wait and review
 
-Briefly announce the harness, model and task.
+Briefly announce the provider, model and task.
 Wait for the implementation round to finish before inspecting changes or starting review.
 Read the final response, then inspect every task-owned change against the initial baseline and previous round boundary.
 Independently verify claims and relevant dependencies under the protocol's evidence and ownership rules.
