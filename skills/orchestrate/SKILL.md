@@ -1,6 +1,7 @@
 ---
 name: orchestrate
-description: Run an existing task series through Codex or Claude Code with an approved dependency schedule, optional parallel execution, opt-in reviews, and commits after completed steps.
+description: Coordinate a task series in T3 Code with an approved schedule, optional parallel work, opt-in reviews and authorized commits.
+compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Coordinate a task series
@@ -11,52 +12,41 @@ Never reason through implementation, decide technical findings or inspect source
 Read only governing instructions, task or plan documents, dependency and ownership records, session tracking, mechanical Git metadata and completed runs' final reports or bounded failure diagnostics.
 Capture baselines mechanically without exposing content.
 
-Choose the [child runtime](#child-runtime) and follow the [delegation rules](#delegation-rules).
+Follow the [child runtime](#child-runtime) and the [delegation rules](#delegation-rules).
 Apply the embedded [review protocol](#review-protocol) only to requested reviews.
 
 ## Child runtime
 
-Before child discovery or launch, look up `orchestrator_capabilities`, including deferred tools and MCP prefixes such as `mcp__t3-code__` or `mcp__t3_code__`.
-Load its schema and attempt one direct call before concluding it is absent.
-Use orchestrator tools on success, otherwise harness CLIs.
-Keep that runtime for all launches, continuations and nested reviews you run.
+Delegation requires T3 Code.
+Find and call `orchestrator_capabilities` before selecting agents, including deferred or namespaced tools.
+Reuse the result and offer only available provider instances, models, options and runtime modes for the requested role.
+Use T3 tools for all launches, continuations and nested reviews.
+If discovery fails or a required tool is unavailable, report the blocker before dispatch.
 
-### Orchestrator tools
-
-Reuse the successful discovery response.
-Offer only listed provider instances, models, options and runtime modes.
-Use the corresponding tools from the same server under the host's routing and lifecycle rules.
-Skip `harness-cli.md`, `codex.md` and `claude.md`.
-
-Request `runtimeMode: "full-access"` when authorized, listed and within the parent's permissions.
+Request `runtimeMode: "full-access"` only when listed, authorized and within the parent's permissions.
 Otherwise report the narrower mode before launch.
 Give each launch or continuation a unique `clientRequestId` stable across retries.
-Use only tool-managed run records.
-Never create local run directories or export conversations, summaries, metadata or diagnostics.
-Pending child runs delay completion.
-Outside T3, use the host's supported session controls for the selected continuity.
+Use T3's run records without exporting conversations or creating local run directories.
+Wait for all pending work before reporting completion.
 
-#### Choose the T3 session before launch
+### Choose the session before launch
 
-- **Fresh** uses a new subagent for each round, including every delegated review or re-check.
-- **Continuous** uses one dedicated top-level thread per task and role from the first round onward.
-  This includes implementors who must return for fixes or finalization, UI workers and reviewers selected for continuous review.
+- **Fresh** starts a new review subagent for every round, including rechecks.
+- **Continuous** uses one dedicated top-level thread per assignment from the first round through finalization.
+  Use this for implementors, UI workers and reviewers selected for continuous review.
 
-Check host restrictions and tool availability before offering either route.
-A requirement to start a new `delegate_task` for every delegated review or re-check rules out resuming a review subagent.
-Offer continuous review only if the host permits user-requested top-level review threads and the parent can wait for each round.
-
-T3 requires an explicit user request to create a top-level thread.
-Only ask about reviewer continuity for a requested child reviewer whose session choice is missing.
-When both routes are available, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
-If continuity is already settled, ask only for missing thread authorization alongside other choices or in the run approval.
-Reuse explicit thread requests from the prompt, applicable global instructions or approved plan.
+Check host instructions and tool availability before offering either route.
+Offer continuous review only when the host permits user-requested top-level threads and you can wait for each round.
+Never resume a review subagent when a fresh delegate is required.
+If both review routes are available and continuity is unresolved, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
+Creating a top-level thread requires an explicit user request.
+Reuse authorization from the prompt, applicable global instructions or approved plan.
+Ask for any missing thread permission alongside the other choices or run approval.
 A generic delegation request alone does not authorize a new thread.
+If a route is unavailable, explain the conflict and obtain a supported choice before dispatch.
+Never silently change continuity or replace an author.
 
-If a requested route is unavailable, explain the conflict and obtain a supported choice before launching the affected work.
-Never silently change continuity, substitute a new author or bypass restrictions by switching runtimes.
-
-#### Fresh subagents
+### Fresh subagents
 
 For each T3 delegate, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, the appropriate `role` and a self-contained minimal brief.
 Record its `childThreadId` and `taskId`.
@@ -66,7 +56,7 @@ Treat a failed task, provider error in the summary or missing final summary as p
 Cancel with `task_cancel` by `taskId`.
 Never send a review follow-up to a delegate's `childThreadId`.
 
-#### Continuous T3 threads
+### Continuous threads
 
 The parent owns launch, follow-ups, waiting and cancellation for the entire exchange.
 Use thread and run IDs for these operations, keeping them separate from delegate task IDs.
@@ -106,19 +96,13 @@ If snoozing or settling is unavailable or fails, continue the workflow without r
 7. Once the worker's final response is recorded and its role is complete, call `t3_thread_organize` with `action: "settle"` and its `threadId`.
    Keep the thread open across rounds and while that worker has pending work, approvals, decisions, fixes or finalization.
 
-### Harness CLIs
-
-Read the adjacent `harness-cli.md` completely before running children.
-Read only the adjacent parent guide matching the agent loading this skill, `codex.md` for Codex or `claude.md` for Claude Code.
-Other parents use their native managed asynchronous process facility without either guide.
-
 ## 1. Agree on the run
 
 Enumerate the requested series from the task documents without redefining tasks.
 Resolve only missing dependencies, file and resource ownership, implementor settings including requested per-task overrides, scheduling, tracking, outcome-log and commit conventions.
-Use runtime discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
+Use T3 discovery and the delegation selection rules only for implementors and explicitly requested reviewers.
 Keep one continuous implementor session per task through fixes, tracking and finalization.
-In T3, use `t3_thread_launch` for each implementor from the first round, even with fresh reviewers or reviews off.
+Use `t3_thread_launch` for each implementor from the first round, even with fresh reviewers or reviews off.
 Obtain any missing thread permission before dispatch.
 Leave product decisions to implementors unless needed to start the plan.
 Keep successful discovery and configuration preservation silent.
@@ -155,10 +139,10 @@ Ask if neither settles the choice.
 If the selected mode is unavailable, obtain a new choice before dispatch.
 Both routes use the selected reviewer and mutual agreement.
 Propose the relayed route if the host forbids the follow-up or the implementor cannot run the selected reviewer with the approved continuity.
-In T3, relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
+Relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
 If relaying conflicts with an explicit route preference, explain the restriction and obtain a supported choice before confirmation.
-For continuous T3 review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
-Use `delegate_task` for fresh T3 reviewers only.
+For continuous review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
+Use `delegate_task` for fresh reviewers only.
 Passing prior findings to a new reviewer still counts as fresh review.
 Designate one author session for combined responses and cross-task fixes.
 
@@ -179,7 +163,7 @@ Do not add a heading, task table, introductory or closing narration, repeated mo
 
 - 🎯 **Scope:** <plan link> · <requested task range>
 - 📁 **Workspace:** <absolute path>
-- 🤖 **Implementor:** <harness/model> · <effort> · <speed>
+- 🤖 **Implementor:** <provider/model> · <effort> · <speed>
 - 🔍 **Review:** OFF · not requested
 - 🔀 **Schedule / stop:** <dependency order or parallel groups> · <stopping boundary>
 - 💾 **Commit:** each completed step · no pushes
@@ -190,11 +174,11 @@ Approve this run and per-step local commits?
 
 Use actual run settings.
 Show review coverage, reviewer settings, reviewer continuity and review route only in the Review field.
-For T3, specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
+Specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
 Adapt the Commit field and question to an explicit commit-policy override.
 Keep complete task names, per-task overrides, grouped-step finalizers, and shared-resource constraints in the orchestration record.
 Link that record from the relevant field when the settings cannot fit.
-Use the established tracking location or the selected runtime's run records for that record.
+Use the established tracking location or T3 run records for that record.
 If higher-priority instructions require an approval-source explanation, append only one short sentence and include it in the same word limit.
 Reuse approval of this exact plan rather than asking again.
 
@@ -242,7 +226,7 @@ Apply these readiness rules:
 
 ### Implementor-managed co-review
 
-Resume the original implementor with the explicit skill invocation, task scope, selected reviewer harness, model, effort, speed and continuity.
+Resume the original implementor with the explicit skill invocation, task scope, selected reviewer provider, model, effort, speed and continuity.
 Use the approved review prompt verbatim after substitution, starting with `$co-review` for the GitHub workflow.
 Forward any explicit request for a reviewer thread along with approved access, concurrency constraints and commit restrictions.
 The implementor owns fixes and rebuttals.
@@ -252,7 +236,7 @@ Only resume the implementor for an incomplete final report, including a generic 
 
 If the skill fails to load, preserve the work and report the failure.
 Relay with the same reviewer selection unless that conflicts with an explicit route preference, in which case resolve the choice first.
-Use failure recovery for harness, model, access or quota errors instead of changing routes.
+Use failure recovery for provider, model, access or quota errors instead of changing routes.
 
 ### Orchestrator-mediated review
 
@@ -304,18 +288,18 @@ Never skip blocked tasks, proceed with dependents or take over implementation or
 
 ## Delegation rules
 
-Apply these rules across both [child runtime](#child-runtime) options, including continuations and nested delegation.
+Follow the [child runtime](#child-runtime) for every assignment, including continuations and nested reviews.
 
 ### 1. Select children
 
-Retain discovery errors and briefly explain unavailable harnesses.
+Retain discovery errors and briefly explain unavailable providers.
 Authentication and catalog access cannot establish execution quota or model access.
 
-Require explicit harness and model selections plus effort and speed wherever supported.
+Require explicit provider instance and model selections plus effort and speed wherever supported.
 Reuse explicit choices in the user's prompt, approved orchestration plan or applicable global agent instructions.
 Task-specific choices take precedence over standing preferences.
 Ask only for missing choices and wait before launch.
-Use a compact menu with display names, one line per harness, shortlisting large model families.
+Use a compact menu with display names, one line per provider instance, shortlisting large model families.
 Never recommend defaults, infer choices from saved settings or switch selections independently.
 If delegated, return missing decisions to the coordinator instead of waiting for interactive input.
 Report any model substitution revealed by runtime metadata.
@@ -341,18 +325,10 @@ Ask for extra report fields only when needed and otherwise absent.
 Rely on normal instruction discovery.
 Unless explicitly asked, never copy, summarize or add reminders about inherited base prompts, global or project instructions or conventions.
 
-These invocation rules apply only when the workflow explicitly delegates a skill.
-Ordinary child prompts must be usable without any installed skill.
-When invoking a skill, begin the child's user prompt with its registered command, including any plugin namespace.
-Keep the invocation in prompt text, never a shell command or model flag.
-
-| Child | Example invocation | Discovery locations |
-| --- | --- | --- |
-| [Codex](https://learn.chatgpt.com/docs/build-skills) | `$co-review` or `[$co-review](/absolute/skills/co-review/SKILL.md)` | Ancestor `.agents/skills/`, `~/.agents/skills/`, configured plugins |
-| [Claude Code](https://code.claude.com/docs/en/headless) | `/co-review <task and supplied choices>` | Applicable `.claude/skills/`, `~/.claude/skills/`, installed plugins |
-
-Before offering this route, use existing listings then check relevant locations, symlinks and configuration.
-Verify the actual child version can invoke the enabled entrypoint in this workspace.
+Ordinary assignments must work without installed skills.
+For an explicitly delegated skill, begin the prompt with its registered command, including any plugin namespace.
+For an approved GitHub workflow, pass its literal prompt and pinned URL.
+For an installed skill, verify the selected provider can invoke the enabled entrypoint in this workspace before offering it.
 Parent visibility or file existence alone is insufficient.
 On loading failure, report it and use the workflow's embedded alternative.
 Never install, enable or disguise an unavailable skill.
@@ -375,35 +351,27 @@ Stage, revert or commit only proven task-owned deltas.
 Never stage broadly with commands like `git add .` or `git add -A`.
 Serialize all shared-index operations.
 
-### 5. Sessions and continuations
+### 5. Failure and recovery
 
-Record the exact runtime session identifier for each task and role.
-Never replace it, infer it from recency or use the parent's identifier.
-Report an unrecoverable ID if this task's own metadata cannot establish it.
-
-Retain the selected settings, permissions and workspace across rounds.
-Follow the workflow's session choice.
-Continue (resume) the recorded conversation to retain context.
-When the workflow or the user's continuity choice calls for a fresh session, start a new conversation with the same settings, a self-contained brief and no prior context.
-
-### 6. Failure and recovery
+Keep the approved settings, permissions and workspace across rounds.
+Use only identifiers from the assignment's own T3 records.
+If an ID cannot be recovered, report the blocker without guessing or starting a replacement session.
 
 Treat failure, cancellation or a missing final response or required terminal result as process failure.
 Inspect successful reports for task-level blockers, incomplete work or questions separately.
 Keep a bounded round diagnostic in the runtime record without overwriting useful reports.
 
 - Correct accidental access restrictions to the already-authorized settings and continue without asking again.
-- Retry premature parent termination once through the proper managed facility.
 - Allow one short delayed retry for transient capacity failures.
 - Never retry in a loop for quota, authentication, policy or repeated capacity failures.
   Respect host denials and security controls.
 
 In every workflow, preserve completed work, ledgers and resumable sessions.
 Report the actual blocker and progress.
-Offer another available harness before offering to take over yourself.
-Wait for authorization to change harness or role.
-A new harness needs a fresh brief because session IDs are not portable.
-Cancel only the verified task, run or process by its exact identifier, never by broad process name.
+Offer another available provider before offering to take over yourself.
+Wait for authorization to change provider or role.
+A provider change requires a fresh brief and explicit approval to start a new session.
+Cancel only the verified T3 task or run by its exact identifier.
 
 In orchestration, stop new launches and settle active work before presenting blockers.
 

@@ -4,11 +4,6 @@ import { basename, join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
 import { home, load } from './files.mjs'
 
-// A detached fork still ends with the Claude turn in T3 on macOS.
-export function needsLaunchd(platform = process.platform, env = process.env) {
-  return platform === 'darwin' && env.CLAUDE_CODE_ENTRYPOINT === 't3-code' && !!env.T3CODE_THREAD_ID
-}
-
 export function jobFor(id, domain, file, exe, env = process.env) {
   const Label = 'ask-out.' + id
   const { HOME, PATH, T3CODE_CLI_PATH, T3CODE_HOME, T3CODE_DESKTOP_HOST_SCOPE } = env

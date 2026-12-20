@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { home, sessions, dirFor, save, load, ensure, random, prepare, writeAssets, editable } from '../server/files.mjs'
 import { summary, create } from '../server/session.mjs'
 import { cloudflared, detect } from '../server/runtime.mjs'
-import { launchJob, needsLaunchd } from '../server/launchd.mjs'
+import { launchJob } from '../server/launchd.mjs'
 
 process.umask(0o077)
 const args = process.argv.slice(2)
@@ -22,6 +22,7 @@ function option(name,flag = false) {
 }
 const manual = option('manual',true)
 const localOnly = option('local',true)
+const useLaunchd = option('launchd',true)
 const thread = option('thread')
 const owner = option('owner') || thread || 'manual'
 const hours = Number(option('hours') ?? 24)
@@ -31,7 +32,7 @@ const note = option('note') || ''
 const help = [
   'doctor [--thread THREAD_ID]',
   'validate DECK.json',
-  'start DECK.json (--thread THREAD_ID | --manual) [--owner LABEL] [--hours 24] [--note PRIVATE] [--local]',
+  'start DECK.json (--thread THREAD_ID | --manual) [--owner LABEL] [--hours 24] [--note PRIVATE] [--local] [--launchd]',
   'list | status ID | read ID | deck ID',
   'revise ID DECK.json [--reset id,id] | followup ID DECK.json',
   'reply ID REQUEST_NUMBER TEXT | accept ID | close ID | extend ID --hours N',
@@ -52,7 +53,7 @@ async function binding() {
 }
 async function launch(dir,exe) {
   const file = fileURLToPath(new URL('../server/serve.mjs',import.meta.url))
-  if (needsLaunchd()) return launchJob(dir,file,exe,inspect)
+  if (useLaunchd) return launchJob(dir,file,exe,inspect)
   const child = fork(file,[dir.split(/[\\/]/).pop()],{
     cwd:home, detached:true, windowsHide:true, execArgv:[], stdio:['ignore','ignore','ignore','ipc']
   })
@@ -94,6 +95,7 @@ async function inspect(dir) {
 
 async function main() {
   if (!op || op === 'help' || op === '--help') return help
+  if (useLaunchd && (op !== 'start' || process.platform !== 'darwin')) throw Error('--launchd requires start on macOS')
   if (args.some(a => a.startsWith('--'))) throw Error('Unknown option')
   if (!Number.isFinite(hours) || hours <= 0 || hours > 8760) throw Error('Invalid duration')
   if (op === 'doctor') return { ...await detect(thread), node:process.version, home }
