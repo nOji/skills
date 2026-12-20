@@ -1,4 +1,14 @@
-# Agent Harness Skills
+<p align="center">
+  <img src="./docs/images/header.webp" width="100%" alt="A developer working with two coding agents, one planning tasks and the other reviewing changes.">
+</p>
+
+<h1 align="center">Agentic Coding Skills</h1>
+
+<p align="center">
+  Plan features, split work across agents and get an independent code review with Codex and Claude Code.
+</p>
+
+## Install
 
 Install all six skills plus Matt Pocock’s [grilling](https://github.com/mattpocock/skills/tree/main/skills/productivity/grilling) globally for Codex and Claude Code, without prompts.
 

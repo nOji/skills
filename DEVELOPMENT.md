@@ -1,4 +1,4 @@
-# Developing Agent Harness Skills
+# Developing Agentic Coding Skills
 
 ## Repository design
 
