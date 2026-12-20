@@ -31,6 +31,8 @@ In Claude Code, use a slash instead (`/co-review`).
 
 **Get the answer from the person who owns the decision.**
 
+![Share a questionnaire link, let a teammate decide and continue with their answer.](./docs/images/ask-out.webp)
+
 When a product question blocks work, give your teammate a temporary questionnaire they can answer without reading your chat.
 Your agent handles clarifications on the same link, brings the decision back to your conversation and continues the work you authorized.
 
@@ -55,6 +57,8 @@ Anyone with the link can respond, so share it only with the intended decision-ma
 
 **Start the next session without retelling the whole project.**
 
+![Turn an idea into a session plan so the next agent can resume where you left off.](./docs/images/plan-ahead.webp)
+
 Turn a feature idea into a plan with dependencies, decisions and checks for each session.
 You get a prompt to start the next session yourself and an editable `ORCHESTRATE.md` to hand off the full plan.
 
@@ -78,6 +82,8 @@ plans/todo/contact-import/
 
 **Approve the schedule once, then let agents work through it.**
 
+![Approve the plan, run independent tasks in parallel and check the combined result.](./docs/images/orchestrate.webp)
+
 Give the coordinator a plan or an ordered task list.
 It proposes which tasks can run together, where to pause and when to commit locally.
 You choose which steps need review before the next batch starts.
@@ -88,18 +94,11 @@ is settled, run independent tasks in parallel. Review the integration
 before committing it locally. Do not push.
 ```
 
-```mermaid
-flowchart LR
-    A[Define row format] --> B[Build parser]
-    A --> C[Build preview]
-    B --> D[Connect import flow]
-    C --> D
-    D --> E[Review integration]
-```
-
 ## co-implement
 
 **Give one agent the task and keep your current agent as supervisor.**
+
+![One agent builds, the supervisor spots a bug and the pair revises and verifies the work.](./docs/images/co-implement.webp)
 
 Use this for a bounded change with a clear definition of done.
 The same implementer handles revisions, so you can specify the outcome once.
@@ -110,20 +109,11 @@ $co-implement Build the CSV parser. Support quoted commas and report
 malformed rows with their line numbers. Include regression tests for both.
 ```
 
-```mermaid
-sequenceDiagram
-    participant S as Supervisor
-    participant I as Implementer
-    S->>I: Build the parser and tests
-    I->>S: Ready for review
-    S->>I: A quoted comma splits one name into two fields
-    I->>S: Fixed and added a regression test
-    S->>S: Verify the fix and sign off
-```
-
 ## delegate-ui
 
 **Give a designer room to explore while your agent owns the behavior.**
+
+![Your agent builds the logic, a second agent designs the interface and your agent tests the working app.](./docs/images/delegate-ui.webp)
 
 Describe the experience you want.
 A second agent designs and builds the presentation while your agent connects real data, wires up actions and checks that the finished interface works.
@@ -143,6 +133,8 @@ the next error. Use our existing validation API.
 ## co-review
 
 **Get a second opinion on a plan, a diff or a finished task.**
+
+![An independent reviewer flags a problem, the author verifies it and both agree on the fix.](./docs/images/co-review.webp)
 
 Your agent asks an independent reviewer to look for problems, checks each claim against the evidence and fixes confirmed issues.
 If the agents disagree, they exchange evidence until they agree or need a decision from you.
