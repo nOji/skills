@@ -12,7 +12,8 @@ Use the [review protocol](#review-protocol) and its [mutual-agreement loop](#mut
 ## 1. Configure before studying
 
 Use the [child runtime](#child-runtime) to discover reviewers before studying the subject.
-Settle missing reviewer settings and continuity together under the [delegation rules](#delegation-rules) and review protocol.
+Apply [review continuity](#review-continuity) silently, defaulting to a fresh subagent each round.
+Resolve only missing reviewer settings under the [delegation rules](#delegation-rules).
 Honor any approved orchestration decisions and return missing choices to the coordinator when delegated.
 
 ## 2. Brief and launch

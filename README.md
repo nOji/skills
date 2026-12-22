@@ -153,8 +153,7 @@ If the agents disagree, they exchange evidence until they agree or need a decisi
 
 ```text
 $co-review Review the current diff for data loss. Check what happens
-if someone retries a partially completed import. Keep the same reviewer
-through the fixes.
+if someone retries a partially completed import.
 ```
 
 Here’s how a retry bug might come up in review.
@@ -168,14 +167,14 @@ Here’s how a retry bug might come up in review.
 <details>
 <summary>Choosing a reviewer for follow-up rounds</summary>
 
-Keep the same reviewer to follow an issue through revisions, or ask for a fresh reviewer each round.
-If you have no standing preference and the plan leaves it open, your agent will ask.
+By default, each round starts a fresh subagent with the original brief, prior findings and responses.
+Your agent skips the session question.
 
-In T3 Code, fresh reviews use a new subagent each round.
-You can put this preference in your global agent instructions for continuous sessions where supported.
+Add “keep the same reviewer through the fixes” for continuous review.
+On T3 versions that support follow-ups to finished subagents, the reviewer keeps its context without opening a top-level thread.
+If you prefer a dedicated thread or your host requires one, you can authorize it once in the request, an approved plan or your global agent instructions.
 
-> Use continuous sessions for independent reviews unless I ask for fresh reviewers.
-> In T3 Code, create a new top-level thread for each continuous reviewer or implementor, including UI workers, and reuse it across rounds.
+> If T3 cannot resume a reviewer subagent and I request continuous review, create and reuse one dedicated T3 reviewer thread for that assignment.
 
 </details>
 

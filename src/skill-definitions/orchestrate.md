@@ -31,7 +31,7 @@ Avoid inspecting, mentioning or asking about memory settings unless requested or
 Only an explicit request for this run or a review checkpoint in the requested series enables review.
 Ordinary verification, generic guidance, installed skills and implementor choices confer no review authorization.
 When off, skip reviewer discovery, questions, suggestions, skill checks and launches.
-When requested, settle coverage (all, selected tasks or combined checkpoints), reviewer settings and continuity before confirmation.
+When requested, settle coverage (all, selected tasks or combined checkpoints) and reviewer settings before confirmation.
 Support different reviewers per task without assuming the implementor's model or widening coverage.
 
 **Propose local commits after each completed step, without pushes.**
@@ -53,15 +53,12 @@ Place stops between complete steps, keeping combined reviews and commits togethe
 ## 2. Select the review route
 
 For requested reviews only, check host restrictions before confirmation and honor explicit route preferences.
-Use the user's task-specific choice of continuous or fresh review, then applicable standing instructions, including system prompts.
-Ask if neither settles the choice.
-If the selected mode is unavailable, obtain a new choice before dispatch.
+Apply [review continuity](#review-continuity) to each assignment, defaulting to fresh subagents without asking.
+Use the [child runtime](#child-runtime) for both fresh and continuous reviewers.
 Both routes use the selected reviewer and mutual agreement.
 Propose the relayed route if the host forbids the follow-up or the implementor cannot run the selected reviewer with the approved continuity.
-Relay continuous reviews yourself unless the host explicitly supports waiting through the implementor's separate reviewer thread and subsequent wake-ups to its final report.
+When review requires a separate top-level thread, relay it yourself unless the host supports waiting through that thread and subsequent wake-ups to the implementor's final report.
 If relaying conflicts with an explicit route preference, explain the restriction and obtain a supported choice before confirmation.
-For continuous review, whoever manages review must use `t3_thread_launch` once per review assignment and send every recheck to that same top-level thread.
-Use `delegate_task` for fresh reviewers only.
 Passing prior findings to a new reviewer still counts as fresh review.
 Designate one author session for combined responses and cross-task fixes.
 
@@ -93,7 +90,7 @@ Approve this run and per-step local commits?
 
 Use actual run settings.
 Show review coverage, reviewer settings, reviewer continuity and review route only in the Review field.
-Specify new threads in the corresponding Implementor and Review fields and include any missing thread creation request in the confirmation question.
+Specify new top-level threads in the corresponding Implementor and Review fields and include only missing thread creation requests in the confirmation question.
 Adapt the Commit field and question to an explicit commit-policy override.
 Keep complete task names, per-task overrides, grouped-step finalizers, and shared-resource constraints in the orchestration record.
 Link that record from the relevant field when the settings cannot fit.

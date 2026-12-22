@@ -20,8 +20,9 @@ Fill and confirm missing settings for the requested roles before launch.
 
 Keep the plan reviewer separate from the orchestration prompt.
 The orchestrator setting tells the owner which model to start the thread with.
-For each review, preserve the owner's continuity choice or suggest continuous review and offer fresh rounds.
-Record one editable choice in the prompt.
+For each review, preserve the owner's continuity choice and any explicit request for a dedicated reviewer thread.
+Otherwise default to a fresh subagent each round without asking.
+Record the implementation review mode in the editable prompt.
 
 Default to sequential execution in dependency order.
 Name parallel groups only when the plan shows independent work with no conflicting files or shared resources.
@@ -37,15 +38,15 @@ $orchestrate <current path to plan.md>
 - Orchestrator (thread model): <provider, model, reasoning, speed>
 - Implementer: <provider, model, reasoning, speed>
 - Implementation reviewer: <provider, model, reasoning, speed>
-- Reviewer sessions: <continuous or fresh each round>
+- Reviewer sessions: <resolved mode and any explicit reviewer thread request>
 - Workspace: <absolute checkout root, identifying a linked worktree and branch constraints when applicable>
 - Schedule: <session order and any parallel groups or checkpoints>
 
 Resolve any missing settings with me before dispatch.
 By submitting this completed prompt I approve this run, its settings and schedule, review of every implementation and local commits only.
 Launch one top-level implementation thread per session.
-For continuous review, launch and reuse one dedicated top-level reviewer thread per session.
 For fresh review, use a new subagent each round.
+For continuous review, resume the same reviewer subagent across rounds unless I explicitly request a dedicated top-level reviewer thread.
 Ask before changing modes.
 
 Use the GitHub workflows even if installed locally.
@@ -62,7 +63,7 @@ Strip the quote markers when sending either prompt.
 For implementer-managed review only, resume that implementer with this prompt.
 > $co-review this session in {workspace} with {reviewer, reasoning, speed and continuity}.
 > Read https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md and follow it.
-> For continuous review, launch and reuse one dedicated reviewer thread as authorized.
+> Follow the selected reviewer session mode without asking again.
 > Resolve findings and report agreement, then wait for your commit turn.
 
 For relayed review, coordinate the reviewer yourself in the same checkout and pass its absolute path.
@@ -87,8 +88,8 @@ If the requested tools are unavailable, report the missing capability and leave 
 
 ## If the owner chooses plan review
 
-Suggest the plan reviewer and confirm any missing settings, continuity and required thread permission together.
-Include any missing permission for local plan commits in that confirmation.
+Apply the plan review mode above and pass it to co-review.
+Suggest a plan reviewer if none was selected and confirm missing reviewer settings together with any missing permission for local plan commits.
 With approval, commit only the authored plan files locally before review.
 Honor a no-commit choice throughout review.
 Read and follow [co-review on GitHub](https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md) with the agreed settings.
@@ -106,8 +107,8 @@ You can also use the prompt in `ORCHESTRATE.md` to start it yourself.”
 ## If the owner chooses a new T3 thread
 
 Show the workspace, three proposed model configurations, reviewer continuity and schedule together.
-Specify one new T3 implementation thread per session and, only for continuous review, one dedicated reviewer thread per session.
-Confirm the settings and permission to launch, including any required worker threads and local commits, before starting.
+Specify one new T3 implementation thread per session and any explicitly requested top-level reviewer threads.
+Confirm only outstanding settings and permissions for launch, required threads and local commits before starting.
 Update the prompt with the confirmed choices before committing or launching.
 If review was skipped, commit the plan locally before launch.
 Use `t3_thread_launch` to create a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.

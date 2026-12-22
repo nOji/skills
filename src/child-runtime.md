@@ -14,32 +14,36 @@ Wait for all pending work before reporting completion.
 
 ## Choose the session before launch
 
-- **Fresh** starts a new review subagent for every round, including rechecks.
-- **Continuous** uses one dedicated top-level thread per assignment from the first round through finalization.
-  Use this for implementors, UI workers and reviewers selected for continuous review.
+Check host instructions and tool availability before dispatch.
 
-Check host instructions and tool availability before offering either route.
-Offer continuous review only when the host permits user-requested top-level threads and you can wait for each round.
-Never resume a review subagent when a fresh delegate is required.
-If both review routes are available and continuity is unresolved, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
+- **Fresh review (default)** starts a new subagent every round, including rechecks.
+  Do not ask the user to select a mode.
+- **Continuous review** reuses one reviewer for all rounds of the assignment.
+  If the user explicitly requested a dedicated top-level reviewer thread, launch it once from the first round.
+  Otherwise start a review subagent and resume it for rechecks without asking for a new thread.
+  If the host forbids child follow-ups or cannot preserve context, resolve authorization for a dedicated thread before the first round.
+- **Implementors and UI workers** use one dedicated top-level thread per assignment through finalization.
+
 Creating a top-level thread requires an explicit user request.
 Reuse authorization from the prompt, applicable global instructions or approved plan.
-Ask for any missing thread permission alongside the other choices or run approval.
+Ask for missing thread permission only when the selected route requires it, alongside other choices or run approval.
 A generic delegation request alone does not authorize a new thread.
-If a route is unavailable, explain the conflict and obtain a supported choice before dispatch.
+If the requested mode cannot run, explain the specific restriction and obtain a supported choice before dispatch.
 Never silently change continuity or replace an author.
 
-## Fresh subagents
+## Review subagents
 
-For each T3 delegate, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, the appropriate `role` and a self-contained minimal brief.
+For each new reviewer, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, `role: "review"` and a self-contained minimal brief.
 Record its `childThreadId` and `taskId`.
+For continuous rechecks only, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
+Record the new `taskId` and `runId` for that round.
 Follow the returned `next` instruction and await completion without polling.
+For a follow-up without `next`, use the wait and timeout rules in step 4 below with the original `childThreadId` as `threadId` and the new `runId`.
 Once settled, read the final `summary` from `task_status` by `taskId`.
 Treat a failed task, provider error in the summary or missing final summary as process failure.
-Cancel with `task_cancel` by `taskId`.
-Never send a review follow-up to a delegate's `childThreadId`.
+Cancel with `task_cancel` by the active round's `taskId`.
 
-## Continuous threads
+## Dedicated top-level threads
 
 The parent owns launch, follow-ups, waiting and cancellation for the entire exchange.
 Use thread and run IDs for these operations, keeping them separate from delegate task IDs.

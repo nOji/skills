@@ -44,7 +44,8 @@ For an installed skill, verify the selected provider can invoke the enabled entr
 Parent visibility or file existence alone is insufficient.
 On loading failure, report it and use the workflow's embedded alternative.
 Never install, enable or disguise an unavailable skill.
-Forward approved reviewer settings, continuity, thread creation requests and access as user decisions.
+Forward the resolved review mode, including the fresh default, so nested reviewers never need to ask again.
+Pass along approved reviewer settings, access and any explicit thread creation request without expanding their scope.
 Invocation alone grants no permissions.
 
 ## 4. Run records and ownership

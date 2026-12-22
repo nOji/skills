@@ -17,14 +17,14 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author session continuous, even with fresh reviewers.
 Skip reviewer selection when the parent reviews.
-For a child reviewer, honor the user's explicit continuity choice in the prompt, approved plan or applicable global agent instructions.
-Otherwise ask in plain text alongside missing reviewer settings before the first launch.
-Explain the available [child runtime](#child-runtime) routes without defaulting to the host's preference.
-Forward the choice and any explicit thread request to nested reviews.
+For a child reviewer, apply the user's current request, then the approved plan, then applicable standing instructions.
+Otherwise default to **fresh each round** without asking, even when asking for missing model settings.
+Forward the resolved mode and any explicit thread request to nested reviews.
 
-- **Continuous** keeps one reviewer session across rounds, retaining reasoning and usually reducing cost.
-- **Fresh each round** limits anchoring by starting a new reviewer session each round.
-  Supply the original brief, current ledger, author responses and fixes since the last round, and all unresolved objections.
+- **Fresh each round** starts a new review subagent for every round, including rechecks.
+  Supply the original brief, prior findings, current ledger, author responses, fixes since the last round and unresolved objections.
+- **Continuous** means keep the same reviewer session for this assignment.
+  Treat “keep the same reviewer” as a continuous request and follow the [child runtime](#child-runtime) without reconfirming it.
 
 Apply the choice throughout the exchange.
 Preserve the author's session ID and every reviewer session ID.
