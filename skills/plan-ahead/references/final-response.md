@@ -20,14 +20,23 @@ Fill and confirm missing settings for the requested roles before launch.
 
 Keep the plan reviewer separate from the orchestration prompt.
 The orchestrator setting tells the owner which model to start the thread with.
-For each review, preserve the owner's continuity choice or suggest continuous review and offer fresh rounds.
-Record one editable choice in the prompt.
+For each review, preserve the owner's continuity choice and any explicit request for a dedicated reviewer thread.
+Otherwise default to a fresh subagent each round without asking.
+
+Use one reusable assignment for sessions with the same instructions and label any variants with the sessions they cover.
+The editable template proposes a per-session review inside that assignment.
+Keep its literal `$co-review` command, pinned workflow reference and resolved reviewer settings together inside the quote.
+Never add a second review stage for that assignment.
+For sessions without an embedded review, omit the quoted review instructions from “After implementation” through mutual agreement.
+For a review the owner assigns to the coordinator, put its coverage, reviewer settings, continuity and any explicit thread request outside the quote as a separate checkpoint.
+Keep distinct integration checkpoints even when individual assignments also include reviews.
+Omit all implementation reviewer instructions and settings when reviews are disabled.
 
 Default to sequential execution in dependency order.
 Name parallel groups only when the plan shows independent work with no conflicting files or shared resources.
 Keep checkpoints explicit and serialize shared plan updates and commits.
 
-Keep the first line and both literal skill commands intact in the file and the launch message.
+Keep the first line and all applicable literal skill commands intact in the file and the launch message.
 Fill the angle brackets only, leaving the braces for the orchestrator to substitute at dispatch.
 Keep session details in the plan.
 
@@ -36,37 +45,28 @@ $orchestrate <current path to plan.md>
 
 - Orchestrator (thread model): <provider, model, reasoning, speed>
 - Implementer: <provider, model, reasoning, speed>
-- Implementation reviewer: <provider, model, reasoning, speed>
-- Reviewer sessions: <continuous or fresh each round>
 - Workspace: <absolute checkout root, identifying a linked worktree and branch constraints when applicable>
 - Schedule: <session order and any parallel groups or checkpoints>
 
-Resolve any missing settings with me before dispatch.
-By submitting this completed prompt I approve this run, its settings and schedule, review of every implementation and local commits only.
-Launch one top-level implementation thread per session.
-For continuous review, launch and reuse one dedicated top-level reviewer thread per session.
-For fresh review, use a new subagent each round.
-Ask before changing modes.
+Ask me only about missing settings for agents you dispatch directly.
+By submitting this completed prompt I approve this run, its settings, assignments, schedule and local commits only.
+Use one implementation subagent per session and resume that same subagent for follow-ups.
 
 Use the GitHub workflows even if installed locally.
-Resolve nOji/skills main once and replace refs/heads/main in both URLs with that SHA.
+Resolve nOji/skills main once and substitute that SHA for refs/heads/main in every workflow URL below.
 Read and follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/orchestrate/SKILL.md before dispatch.
 If the plan is uncommitted, have the first implementer commit only the plan before implementation.
 
-Use this assignment verbatim, substituting current paths after moves and adding only necessary concurrency constraints.
-Strip the quote markers when sending either prompt.
+For each session, send its entire quoted assignment in the initial dispatch, stripping quote markers, substituting current paths after moves and adding only necessary coordination constraints.
+Wait for the assignment's final report without managing its internal steps.
 > In {workspace}, implement only {session file or inline section} of {plan path}.
-> Keep all reviewers in this checkout and pass them its absolute path.
-> Report changed files and checks, then wait for review and your commit turn.
-
-For implementer-managed review only, resume that implementer with this prompt.
-> $co-review this session in {workspace} with {reviewer, reasoning, speed and continuity}.
+> After implementation and verification, follow these instructions before reporting completion.
+> $co-review this session in {workspace} with <provider, model, reasoning, speed, continuity and any explicit reviewer thread request>.
 > Read https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md and follow it.
-> For continuous review, launch and reuse one dedicated reviewer thread as authorized.
-> Resolve findings and report agreement, then wait for your commit turn.
+> Keep reviewers in this checkout, pass them its absolute path and resolve findings through mutual agreement.
+> Report changed files and checks, then wait for your commit turn.
 
-For relayed review, coordinate the reviewer yourself in the same checkout and pass its absolute path.
-After agreement, have the same implementer commit only the session's changes locally on its turn and report the hash.
+After each completed step, have the assigned implementer commit only that step's changes locally on its turn and report the hash.
 Do not push.
 ```
 
@@ -87,8 +87,8 @@ If the requested tools are unavailable, report the missing capability and leave 
 
 ## If the owner chooses plan review
 
-Suggest the plan reviewer and confirm any missing settings, continuity and required thread permission together.
-Include any missing permission for local plan commits in that confirmation.
+Apply the plan review mode above and pass it to co-review.
+Suggest a plan reviewer if none was selected and confirm missing reviewer settings together with any missing permission for local plan commits.
 With approval, commit only the authored plan files locally before review.
 Honor a no-commit choice throughout review.
 Read and follow [co-review on GitHub](https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md) with the agreed settings.
@@ -105,9 +105,9 @@ You can also use the prompt in `ORCHESTRATE.md` to start it yourself.”
 
 ## If the owner chooses a new T3 thread
 
-Show the workspace, three proposed model configurations, reviewer continuity and schedule together.
-Specify one new T3 implementation thread per session and, only for continuous review, one dedicated reviewer thread per session.
-Confirm the settings and permission to launch, including any required worker threads and local commits, before starting.
+Show the workspace, proposed model configurations for the requested roles, applicable reviewer continuity and schedule together.
+Specify one implementation subagent per session.
+Confirm only outstanding settings and permissions for the orchestration thread, any explicitly requested reviewer threads and local commits before starting.
 Update the prompt with the confirmed choices before committing or launching.
 If review was skipped, commit the plan locally before launch.
 Use `t3_thread_launch` to create a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.

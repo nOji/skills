@@ -25,34 +25,50 @@ Wait for all pending work before reporting completion.
 
 ### Choose the session before launch
 
-- **Fresh** starts a new review subagent for every round, including rechecks.
-- **Continuous** uses one dedicated top-level thread per assignment from the first round through finalization.
-  Use this for implementors, UI workers and reviewers selected for continuous review.
+Check host instructions and tool availability before dispatch.
 
-Check host instructions and tool availability before offering either route.
-Offer continuous review only when the host permits user-requested top-level threads and you can wait for each round.
-Never resume a review subagent when a fresh delegate is required.
-If both review routes are available and continuity is unresolved, ask "Should I create one T3 review thread for all rounds or use a fresh subagent each round?"
+- **Fresh review (default)** starts a new subagent every round, including rechecks.
+  Do not ask the user to select a mode.
+- **Continuous review** reuses one reviewer for all rounds of the assignment.
+  If the user explicitly requested a dedicated top-level reviewer thread, launch it once from the first round.
+  Otherwise start a review subagent and resume it for rechecks without asking for a new thread.
+  If the host forbids child follow-ups or cannot preserve context, resolve authorization for a dedicated thread before the first round.
+- **Implementors** always run as subagents.
+  Keep the same subagent for the task through corrections, tracking and finalization.
+  Never create or request a top-level implementation thread, even as a fallback.
+  If required follow-ups cannot resume the same child, report the limitation before dispatch.
+- **UI workers** in `delegate-ui` use one dedicated top-level thread per assignment through finalization.
+
 Creating a top-level thread requires an explicit user request.
 Reuse authorization from the prompt, applicable global instructions or approved plan.
-Ask for any missing thread permission alongside the other choices or run approval.
+Ask for missing thread permission only when the selected route requires it, alongside other choices or run approval.
 A generic delegation request alone does not authorize a new thread.
-If a route is unavailable, explain the conflict and obtain a supported choice before dispatch.
+If the requested mode cannot run, explain the specific restriction and obtain a supported choice before dispatch.
 Never silently change continuity or replace an author.
 
-### Fresh subagents
+### Subagents
 
-For each T3 delegate, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, the appropriate `role` and a self-contained minimal brief.
+For each new subagent, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, `interactionMode: "default"` and a self-contained brief.
+Use `role: "implementation"` for implementors and `role: "review"` for reviewers.
 Record its `childThreadId` and `taskId`.
+For implementor follow-ups and continuous reviewer rechecks, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
+Record the new `taskId` and `runId` for that round.
 Follow the returned `next` instruction and await completion without polling.
-Once settled, read the final `summary` from `task_status` by `taskId`.
-Treat a failed task, provider error in the summary or missing final summary as process failure.
-Cancel with `task_cancel` by `taskId`.
-Never send a review follow-up to a delegate's `childThreadId`.
+For a follow-up without `next`, use the wait and timeout rules in step 4 below with the original `childThreadId` as `threadId` and the new `runId`.
+After a completion wake-up or a completed blocking wait, read `task_status` for that round's `taskId`.
+Treat `working`, `waiting_for_children`, pending child runs and turns yielded for a wake-up as interim.
+Keep waiting on the same assignment through the host's completion notifications without polling or sending a follow-up.
+Handle actual questions and approvals separately.
+Accept success only with `workState: "result_available"`, no pending child runs and a final `summary` for the assignment.
+Treat a failed task, provider error or missing summary at final completion as process failure.
+Cancel with `task_cancel` by the active round's `taskId`.
 
-### Continuous threads
+### Dedicated top-level threads
 
 The parent owns launch, follow-ups, waiting and cancellation for the entire exchange.
+If you are a subagent launching a separate top-level thread, first verify you can stay active through its completion or the host can deliver your eventual final report to your parent across wake-ups.
+If neither is supported, return that limitation as an assignment blocker before launching the thread.
+An interim turn ending while you wait must never stand in for your final report.
 Use thread and run IDs for these operations, keeping them separate from delegate task IDs.
 Use `t3_thread_organize` where supported, always passing the explicit `threadId` of the top-level worker you created.
 If snoozing or settling is unavailable or fails, continue the workflow without relaunching or interrupting the worker.
@@ -61,7 +77,7 @@ If snoozing or settling is unavailable or fails, continue the workflow without r
    When supported, include `delegatedFrom: { environmentId, threadId, title }` at launch using the parent's `environmentId` from `t3_environment_read` and verified thread metadata.
    Never guess missing lineage.
 2. Call `t3_thread_launch` with the brief in `message`, selected `modelSelection: { instanceId, model, options }`, authorized mode and `interactionMode: "default"`.
-   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker, `[REVIEW] <parent title>` for reviewers and `[IMPLEMENT] <parent title>` for other implementors.
+   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker or `[REVIEW] <parent title>` for reviewers.
    Append a short task label to distinguish parallel assignments, or use it in place of a missing parent title.
    Set `generateTitle: false` to preserve the prefix.
    When the task is in a linked worktree, including the parent's own, set `workspaceStrategy: { type: "existing_worktree", worktreePath: "<absolute worktree root>" }`.
@@ -127,6 +143,7 @@ Follow the [child runtime](#child-runtime) for every assignment, including conti
 Retain discovery errors and briefly explain unavailable providers.
 Authentication and catalog access cannot establish execution quota or model access.
 
+Select and verify only children you dispatch yourself.
 Require explicit provider instance and model selections plus effort and speed wherever supported.
 Reuse explicit choices in the user's prompt, approved orchestration plan or applicable global agent instructions.
 Task-specific choices take precedence over standing preferences.
@@ -158,18 +175,24 @@ Rely on normal instruction discovery.
 Unless explicitly asked, never copy, summarize or add reminders about inherited base prompts, global or project instructions or conventions.
 
 Ordinary assignments must work without installed skills.
+Pass instructions embedded in the user's implementation prompt intact as part of the initial assignment.
+The implementor handles any embedded workflow, including discovery, skill loading, reviewer settings, launches, recovery and completion.
+The following invocation and forwarding rules apply only to skills and reviewers you dispatch directly.
+
 For an explicitly delegated skill, begin the prompt with its registered command, including any plugin namespace.
 For an approved GitHub workflow, pass its literal prompt and pinned URL.
 For an installed skill, verify the selected provider can invoke the enabled entrypoint in this workspace before offering it.
 Parent visibility or file existence alone is insufficient.
-On loading failure, report it and use the workflow's embedded alternative.
+On loading failure, report it and use an alternative only when the workflow authorizes one.
 Never install, enable or disguise an unavailable skill.
-Forward approved reviewer settings, continuity, thread creation requests and access as user decisions.
+Forward the resolved review mode, including the fresh default, so nested reviewers never need to ask again.
+Pass along approved reviewer settings, access and any explicit thread creation request without expanding their scope.
 Invocation alone grants no permissions.
 
 ### 4. Run records and ownership
 
-Keep separate runtime records for each task, role, round and nested review.
+Keep separate runtime records and baselines for tasks and rounds you manage directly.
+Each child owns those records for its own nested work.
 Pass prompts directly without prompt files.
 Once a round finishes, read only its final response or bounded failure diagnostics, never streamed transcripts.
 
@@ -215,8 +238,10 @@ Apply the calling workflow's roles and completion rule to the implementation, pl
 | --- | --- | --- | --- | --- |
 | co-implement | Child implementor | Parent | Parent | Supervisor sign-off |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
-| orchestrate, relayed | Child implementor | Child reviewer | Orchestrator | Mutual agreement |
-| orchestrate, delegated co-review | Original implementor running co-review | Its child reviewer | Orchestrator tracks completion | Mutual agreement |
+| orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
+
+When an implementation assignment includes `co-review`, the implementor runs the co-review row as the parent.
+The orchestrator waits for the assignment's result and has no role in that review.
 
 The author owns fixes.
 The reviewer assesses independently.
@@ -226,14 +251,14 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author session continuous, even with fresh reviewers.
 Skip reviewer selection when the parent reviews.
-For a child reviewer, honor the user's explicit continuity choice in the prompt, approved plan or applicable global agent instructions.
-Otherwise ask in plain text alongside missing reviewer settings before the first launch.
-Explain the available [child runtime](#child-runtime) routes without defaulting to the host's preference.
-Forward the choice and any explicit thread request to nested reviews.
+For a child reviewer, apply the user's current request, then the approved plan, then applicable standing instructions.
+Otherwise default to **fresh each round** without asking, even when asking for missing model settings.
+Forward the resolved mode and any explicit thread request to nested reviews.
 
-- **Continuous** keeps one reviewer session across rounds, retaining reasoning and usually reducing cost.
-- **Fresh each round** limits anchoring by starting a new reviewer session each round.
-  Supply the original brief, current ledger, author responses and fixes since the last round, and all unresolved objections.
+- **Fresh each round** starts a new review subagent for every round, including rechecks.
+  Supply the original brief, prior findings, current ledger, author responses, fixes since the last round and unresolved objections.
+- **Continuous** means keep the same reviewer session for this assignment.
+  Treat “keep the same reviewer” as a continuous request and follow the [child runtime](#child-runtime) without reconfirming it.
 
 Apply the choice throughout the exchange.
 Preserve the author's session ID and every reviewer session ID.
