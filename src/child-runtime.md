@@ -44,13 +44,20 @@ For implementor follow-ups and continuous reviewer rechecks, call `t3_thread_sen
 Record the new `taskId` and `runId` for that round.
 Follow the returned `next` instruction and await completion without polling.
 For a follow-up without `next`, use the wait and timeout rules in step 4 below with the original `childThreadId` as `threadId` and the new `runId`.
-Once settled, read the final `summary` from `task_status` by `taskId`.
-Treat a failed task, provider error in the summary or missing final summary as process failure.
+After a completion wake-up or a completed blocking wait, read `task_status` for that round's `taskId`.
+Treat `working`, `waiting_for_children`, pending child runs and turns yielded for a wake-up as interim.
+Keep waiting on the same assignment through the host's completion notifications without polling or sending a follow-up.
+Handle actual questions and approvals separately.
+Accept success only with `workState: "result_available"`, no pending child runs and a final `summary` for the assignment.
+Treat a failed task, provider error or missing summary at final completion as process failure.
 Cancel with `task_cancel` by the active round's `taskId`.
 
 ## Dedicated top-level threads
 
 The parent owns launch, follow-ups, waiting and cancellation for the entire exchange.
+If you are a subagent launching a separate top-level thread, first verify you can stay active through its completion or the host can deliver your eventual final report to your parent across wake-ups.
+If neither is supported, return that limitation as an assignment blocker before launching the thread.
+An interim turn ending while you wait must never stand in for your final report.
 Use thread and run IDs for these operations, keeping them separate from delegate task IDs.
 Use `t3_thread_organize` where supported, always passing the explicit `threadId` of the top-level worker you created.
 If snoozing or settling is unavailable or fails, continue the workflow without relaunching or interrupting the worker.

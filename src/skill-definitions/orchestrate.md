@@ -131,7 +131,9 @@ Where only bounded blocking waits exist, cycle them across active handles using 
 Never infer progress from files, Git, tracking documents, response existence or streams.
 Avoid narration of unchanged status, elapsed time, edits or missing responses.
 
-After each round read only that run's final response or bounded failure diagnostic.
+For subagents, wait for the assignment's final result under the [subagent rules](#subagents).
+If a turn yields for a wake-up, keep waiting on the same assignment without investigating the pause, resuming the implementor or declaring failure.
+Only after the round settles, read its final response or bounded failure diagnostic.
 Update its record, dispatch newly ready work within the approved batch and resume waiting.
 In the following steps, review always means a checkpoint you coordinate directly.
 
