@@ -122,8 +122,9 @@ Check each definition's own invariants, including these current examples:
 
 - `co-implement` retains parent supervisor sign-off.
 - `co-review` requires mutual agreement on the final state.
-- `orchestrate` coordinates without technical judgment, preserves opt-in per-task reviewers, approved parallel scheduling, serialized writes and agreement before dependent steps.
-  Trace a reviewed task without `co-review` through relayed fixes and finalization, then check the optional installed route separately.
+- `orchestrate` uses one implementation subagent per task through finalization, preserves approved parallel scheduling and serialized writes, and leaves technical judgment to participants.
+  Trace a coordinator-managed review through relayed fixes and agreement before dependent steps.
+  Separately trace an assignment containing `co-review` through a single initial dispatch and ordinary task completion without coordinator review activity.
 - `delegate-ui` preserves parent-owned prerequisites, one batched handoff, child design autonomy and functional review of the integrated feature.
 
 Run an available Agent Skills validator on every public package and this skill when modified.

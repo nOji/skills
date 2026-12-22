@@ -7,6 +7,7 @@ Follow the [child runtime](#child-runtime) for every assignment, including conti
 Retain discovery errors and briefly explain unavailable providers.
 Authentication and catalog access cannot establish execution quota or model access.
 
+Select and verify only children you dispatch yourself.
 Require explicit provider instance and model selections plus effort and speed wherever supported.
 Reuse explicit choices in the user's prompt, approved orchestration plan or applicable global agent instructions.
 Task-specific choices take precedence over standing preferences.
@@ -38,11 +39,15 @@ Rely on normal instruction discovery.
 Unless explicitly asked, never copy, summarize or add reminders about inherited base prompts, global or project instructions or conventions.
 
 Ordinary assignments must work without installed skills.
+Pass instructions embedded in the user's implementation prompt intact as part of the initial assignment.
+The implementor handles any embedded workflow, including discovery, skill loading, reviewer settings, launches, recovery and completion.
+The following invocation and forwarding rules apply only to skills and reviewers you dispatch directly.
+
 For an explicitly delegated skill, begin the prompt with its registered command, including any plugin namespace.
 For an approved GitHub workflow, pass its literal prompt and pinned URL.
 For an installed skill, verify the selected provider can invoke the enabled entrypoint in this workspace before offering it.
 Parent visibility or file existence alone is insufficient.
-On loading failure, report it and use the workflow's embedded alternative.
+On loading failure, report it and use an alternative only when the workflow authorizes one.
 Never install, enable or disguise an unavailable skill.
 Forward the resolved review mode, including the fresh default, so nested reviewers never need to ask again.
 Pass along approved reviewer settings, access and any explicit thread creation request without expanding their scope.
@@ -50,7 +55,8 @@ Invocation alone grants no permissions.
 
 ## 4. Run records and ownership
 
-Keep separate runtime records for each task, role, round and nested review.
+Keep separate runtime records and baselines for tasks and rounds you manage directly.
+Each child owns those records for its own nested work.
 Pass prompts directly without prompt files.
 Once a round finishes, read only its final response or bounded failure diagnostics, never streamed transcripts.
 

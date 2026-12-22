@@ -22,7 +22,11 @@ Check host instructions and tool availability before dispatch.
   If the user explicitly requested a dedicated top-level reviewer thread, launch it once from the first round.
   Otherwise start a review subagent and resume it for rechecks without asking for a new thread.
   If the host forbids child follow-ups or cannot preserve context, resolve authorization for a dedicated thread before the first round.
-- **Implementors and UI workers** use one dedicated top-level thread per assignment through finalization.
+- **Implementors** always run as subagents.
+  Keep the same subagent for the task through corrections, tracking and finalization.
+  Never create or request a top-level implementation thread, even as a fallback.
+  If required follow-ups cannot resume the same child, report the limitation before dispatch.
+- **UI workers** in `delegate-ui` use one dedicated top-level thread per assignment through finalization.
 
 Creating a top-level thread requires an explicit user request.
 Reuse authorization from the prompt, applicable global instructions or approved plan.
@@ -31,11 +35,12 @@ A generic delegation request alone does not authorize a new thread.
 If the requested mode cannot run, explain the specific restriction and obtain a supported choice before dispatch.
 Never silently change continuity or replace an author.
 
-## Review subagents
+## Subagents
 
-For each new reviewer, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, `role: "review"` and a self-contained minimal brief.
+For each new subagent, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, `interactionMode: "default"` and a self-contained brief.
+Use `role: "implementation"` for implementors and `role: "review"` for reviewers.
 Record its `childThreadId` and `taskId`.
-For continuous rechecks only, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
+For implementor follow-ups and continuous reviewer rechecks, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
 Record the new `taskId` and `runId` for that round.
 Follow the returned `next` instruction and await completion without polling.
 For a follow-up without `next`, use the wait and timeout rules in step 4 below with the original `childThreadId` as `threadId` and the new `runId`.
@@ -54,7 +59,7 @@ If snoozing or settling is unavailable or fails, continue the workflow without r
    When supported, include `delegatedFrom: { environmentId, threadId, title }` at launch using the parent's `environmentId` from `t3_environment_read` and verified thread metadata.
    Never guess missing lineage.
 2. Call `t3_thread_launch` with the brief in `message`, selected `modelSelection: { instanceId, model, options }`, authorized mode and `interactionMode: "default"`.
-   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker, `[REVIEW] <parent title>` for reviewers and `[IMPLEMENT] <parent title>` for other implementors.
+   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker or `[REVIEW] <parent title>` for reviewers.
    Append a short task label to distinguish parallel assignments, or use it in place of a missing parent title.
    Set `generateTitle: false` to preserve the prefix.
    When the task is in a linked worktree, including the parent's own, set `workspaceStrategy: { type: "existing_worktree", worktreePath: "<absolute worktree root>" }`.

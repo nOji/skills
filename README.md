@@ -98,7 +98,10 @@ plans/todo/contact-import/
 
 Give the coordinator a plan or an ordered task list.
 It proposes which tasks can run together, where to pause and when to commit locally.
-You choose which steps need review before the next batch starts.
+Each task runs in one implementation subagent that also handles follow-ups.
+Ask the coordinator to run a review checkpoint and it will send findings back to the implementer until both agents agree.
+If you put `$co-review` inside the implementation prompt, the implementer handles that review and the coordinator waits for the finished assignment.
+You can still request a separate integration review across tasks.
 
 ```text
 $orchestrate Run plans/todo/contact-import/plan.md. Once the row format

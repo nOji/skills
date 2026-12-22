@@ -6,8 +6,10 @@ Apply the calling workflow's roles and completion rule to the implementation, pl
 | --- | --- | --- | --- | --- |
 | co-implement | Child implementor | Parent | Parent | Supervisor sign-off |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
-| orchestrate, relayed | Child implementor | Child reviewer | Orchestrator | Mutual agreement |
-| orchestrate, delegated co-review | Original implementor running co-review | Its child reviewer | Orchestrator tracks completion | Mutual agreement |
+| orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
+
+When an implementation assignment includes `co-review`, the implementor runs the co-review row as the parent.
+The orchestrator waits for the assignment's result and has no role in that review.
 
 The author owns fixes.
 The reviewer assesses independently.

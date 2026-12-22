@@ -31,8 +31,9 @@ Wait for the reviewer round to finish, read its final response and check for uni
 Now inspect the work and run the mutual-agreement loop through final-state review.
 Apply the protocol's ownership rules throughout, including serialized staging.
 
-Report the reviewer, checks by each participant and any staging alongside the protocol's required close-out.
+For a standalone review, report the reviewer, checks by each participant and any staging alongside the protocol's required close-out.
 Follow the user's commit-message convention for remediation and commit only when authorized.
 
-When delegated, return the report to the orchestrator.
-Keep the task in review until both participants agree and leave tracking and commit timing to the approved schedule.
+When running inside an implementation assignment, resolve the review through mutual agreement before reporting that assignment complete.
+Keep the protocol's close-out, ledger and reviewer coordination within the assignment.
+Return the requested implementation report or a concrete blocker and honor the approved tracking and commit schedule.
