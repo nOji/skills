@@ -21,7 +21,8 @@ Honor any approved orchestration decisions and return missing choices to the coo
 Use the named subject or, by default, this conversation's work including relevant committed and uncommitted changes.
 Reconstruct the goal and file list from context and cheap Git metadata without pre-reading code to seed the review.
 
-Build the protocol's review brief, including any original implementor report.
+Build the protocol's [review brief](#review-brief) with the invoking thread link, the user's review instructions and any original implementor report.
+Use one reviewer per round for all applicable checks.
 Record the ownership boundary and pre-review baseline.
 Launch the reviewer in normal mode with the no-repair instructions.
 
