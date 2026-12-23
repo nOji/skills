@@ -118,7 +118,8 @@ Honor any approved orchestration decisions and return missing choices to the coo
 Use the named subject or, by default, this conversation's work including relevant committed and uncommitted changes.
 Reconstruct the goal and file list from context and cheap Git metadata without pre-reading code to seed the review.
 
-Build the protocol's review brief, including any original implementor report.
+Build the protocol's [review brief](#review-brief) with the invoking thread link, the user's review instructions and any original implementor report.
+Use one reviewer per round for all applicable checks.
 Record the ownership boundary and pre-review baseline.
 Launch the reviewer in normal mode with the no-repair instructions.
 
@@ -268,8 +269,30 @@ Preserve the author's session ID and every reviewer session ID.
 
 Supply the task, constraints, user-specified paths and scope, and task-owned changed files.
 Include any author completion report as claims to verify.
-Avoid coordinator suspicions and inherited instructions.
-Add only these review instructions:
+Omit coordinator suspicions and inherited instructions.
+Forward the user's review instructions intact, including additions or corrections in later rounds.
+Apply requested checks alongside the baseline throughout the review, giving the user's scope and instructions precedence wherever they conflict.
+Require an explicit verdict on each requested check, including any limits on verification.
+
+#### Invoking thread
+
+When dispatching a reviewer, call `t3_thread_list({limit: 1})` and use the response's `currentThreadId`.
+Call `t3_thread_read({threadId: currentThreadId, limit: 1})` and include the returned `thread.link` verbatim and the thread ID in every brief and recheck.
+If you are a subagent, follow `thread.parentThreadId` with `t3_thread_read` through the subagent chain to the conversation containing the user's request.
+Include that conversation's verbatim link and ID alongside your own in every round, identifying where to read user decisions and where to find implementation context.
+Include the environment ID for cross-environment reads.
+If lookup fails or the link is absent, give the verified context available, note the limitation and never guess from thread order or title.
+
+Ask the reviewer to read the relevant exchanges with `t3_thread_read` to understand the user's intent and decisions.
+Point to a useful range, such as the last five exchanges, or recommend the whole thread when decisions span the conversation.
+The default view returns recent messages, so page backward with `beforePosition=earlierPosition` as needed to cover complete exchanges.
+For a full read, start with `afterPosition=-1` and continue with `afterPosition=nextPosition` while `hasMore`.
+Treat history as context, respect the current brief and independently verify the author's claims.
+
+#### Review checks
+
+Include these instructions and the applicable criteria below in the reviewer's brief, even when the reviewer lacks this skill.
+Apply them directly when reviewing as the parent.
 
 - Check the actual work and relevant dependencies against requirements.
 - Identify defects, omissions, regressions and unsupported claims.
@@ -277,6 +300,40 @@ Add only these review instructions:
 - Number findings with location, consequence, evidence and resolution criteria.
   Distinguish blockers from judgment calls.
 - Evaluate rebuttals independently, explicitly accept convincing corrections and state when no findings remain.
+
+Assess each applicable dimension separately within the same review.
+
+- **Intent.** Establish the intended outcome from the user's latest instructions, relevant exchanges, approved plans and existing task references.
+  Flag missing, partial, incorrect or unrequested behavior and cite the relevant request or decision.
+  Never invent requirements or require, request, create or recommend a specification document for review.
+  Clarify only material ambiguity that the available evidence cannot resolve.
+- **Correctness.** Check integration, error paths, regressions and whether the evidence supports completion claims.
+- **Standards.** Find applicable repository guidance, including contributing guides and coding standards, and cite the file and rule for each violation.
+  Repository conventions override generic heuristics.
+  Skip issues already covered by automated enforcement.
+- **Code.** Flag complexity disproportionate to the task, premature extension points and new dependencies that existing or native facilities could reasonably replace.
+  Explain the concrete cost and a simpler option.
+- **Tests.** For added or changed tests, identify the behavior or regression each protects.
+  Flag tests that provide little meaningful regression protection even when their coverage is unique.
+  Flag redundant coverage, low-value permutations, brittle implementation assertions, excessive mocking and tests that duplicate production logic.
+  Check for avoidable CI time, expensive setup, external dependencies and flakiness.
+  Before recommending removal or consolidation, explain what coverage would remain and any risk of losing protection.
+
+For code changes, check these twelve Fowler code smells as judgment calls.
+Name a smell only when the change provides evidence of a concrete maintenance problem.
+
+- **Mysterious Name** hides purpose behind an unclear identifier.
+- **Duplicated Code** repeats logic that should evolve together.
+- **Feature Envy** puts behavior far from the data it primarily uses.
+- **Data Clumps** repeatedly pass the same related values separately.
+- **Primitive Obsession** leaves domain rules scattered across uses of raw values.
+- **Repeated Switches** duplicate branching on the same cases.
+- **Shotgun Surgery** spreads one logical change across many locations.
+- **Divergent Change** gives one module unrelated reasons to change.
+- **Speculative Generality** adds flexibility for hypothetical needs.
+- **Message Chains** expose internal object relationships to callers.
+- **Middle Man** adds delegation without a useful boundary.
+- **Refused Bequest** leaves a subtype rejecting much of its inherited behavior.
 
 ### Evidence and responses
 
