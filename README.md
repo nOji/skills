@@ -151,7 +151,8 @@ the next error. Use our existing validation API.
 
 ![An independent reviewer flags a problem, the author verifies it and both agree on the fix.](./docs/images/co-review.webp)
 
-Your agent asks an independent reviewer to look for problems, checks each claim against the evidence and fixes confirmed issues.
+Your agent and an independent reviewer check the same work in parallel using the same criteria.
+Your agent compares both sets of findings, checks each claim against the evidence and fixes confirmed issues.
 If the agents disagree, they exchange evidence until they agree or need a decision from you.
 
 ```text
