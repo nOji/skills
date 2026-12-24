@@ -123,10 +123,21 @@ Use one reviewer per round for all applicable checks.
 Record the ownership boundary and pre-review baseline.
 Launch the reviewer in normal mode with the no-repair instructions.
 
-## 3. Resolve and report
+## 3. Review in parallel
 
-Wait for the reviewer round to finish, read its final response and check for unintended edits.
-Now inspect the work and run the mutual-agreement loop through final-state review.
+Every round, including rechecks, start your own independent review as soon as you dispatch the reviewer to a subagent or dedicated thread.
+Inspect the same baseline using the same scope, applicable [review checks](#review-checks) and user-requested criteria you gave the reviewer.
+Keep the work unchanged.
+Finish your review and record findings, evidence and verification limits before calling a wait tool, ending your turn or reading the reviewer's verdict, even if it arrives first.
+Then follow the child runtime's wait and completion rules.
+
+## 4. Resolve and report
+
+Once both reviews finish, read the reviewer's final response and check for unintended edits.
+Merge both sets of findings into the mutual-agreement ledger, combining duplicates and preserving disagreements.
+Send author-only findings and their proposed or applied resolutions to the reviewer for explicit disposition, even after a clean reviewer verdict.
+For the mutual-agreement loop, a clean first verdict requires both reviews to be clean and the work to be unchanged.
+Run the mutual-agreement loop through final-state review, repeating the parallel review on every dispatch.
 Apply the protocol's ownership rules throughout, including serialized staging.
 
 For a standalone review, report the reviewer, checks by each participant and any staging alongside the protocol's required close-out.
