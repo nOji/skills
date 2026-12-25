@@ -1,5 +1,7 @@
 # Repository instructions
 
+Before adding a skill, editing skill sources (including shared instructions), or generating publishable skills in `skills/`, read and follow the [repository-local writing-for-agents skill](./.agents/skills/writing-for-agents/SKILL.md) directly from this path.
+
 The canonical skill definitions live in `src/skill-definitions/`.
 T3 Code is the only delegation runtime.
 The canonical T3 lifecycle and delegation rules live in `src/child-runtime.md` and `src/delegation.md`.
