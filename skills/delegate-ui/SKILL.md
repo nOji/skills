@@ -27,11 +27,11 @@ Wait for all pending work before reporting completion.
 
 Check host instructions and tool availability before dispatch.
 
-- **Fresh review (default)** starts a new subagent every round, including rechecks.
+- **Fresh review** starts a new subagent every round, including rechecks.
   Do not ask the user to select a mode.
-- **Continuous review** reuses one reviewer for all rounds of the assignment.
-  If the user explicitly requested a dedicated top-level reviewer thread, launch it once from the first round.
-  Otherwise start a review subagent and resume it for rechecks without asking for a new thread.
+- **Continuous `co-review`** uses one [dedicated top-level thread](#dedicated-top-level-threads) from the first round through all rechecks.
+- **Other continuous reviews** use a dedicated reviewer thread if explicitly requested.
+  Otherwise start a review subagent and resume it for rechecks.
   If the host forbids child follow-ups or cannot preserve context, resolve authorization for a dedicated thread before the first round.
 - **Implementors** always run as subagents.
   Keep the same subagent for the task through corrections, tracking and finalization.
@@ -39,7 +39,7 @@ Check host instructions and tool availability before dispatch.
   If required follow-ups cannot resume the same child, report the limitation before dispatch.
 - **UI workers** in `delegate-ui` use one dedicated top-level thread per assignment through finalization.
 
-Creating a top-level thread requires an explicit user request.
+Creating a top-level thread requires an explicit user request, which a continuous `co-review` invocation supplies for its one reviewer thread.
 Reuse authorization from the prompt, applicable global instructions or approved plan.
 Ask for missing thread permission only when the selected route requires it, alongside other choices or run approval.
 A generic delegation request alone does not authorize a new thread.
@@ -51,7 +51,7 @@ Never silently change continuity or replace an author.
 For each new subagent, call `delegate_task` with the selected provider instance, model and options in `target`, `mode: "async"`, `interactionMode: "default"` and a self-contained brief.
 Use `role: "implementation"` for implementors and `role: "review"` for reviewers.
 Record its `childThreadId` and `taskId`.
-For implementor follow-ups and continuous reviewer rechecks, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
+For follow-ups to an implementor or a resumable reviewer subagent, call `t3_thread_send` on that same finished `childThreadId` with the follow-up, `mode: "queue"` and no `freshContext`.
 Record the new `taskId` and `runId` for that round.
 Follow the returned `next` instruction and await completion without polling.
 For a follow-up without `next`, use the wait and timeout rules in step 4 below with the original `childThreadId` as `threadId` and the new `runId`.
@@ -224,9 +224,9 @@ For an installed skill, verify the selected provider can invoke the enabled entr
 Parent visibility or file existence alone is insufficient.
 On loading failure, report it and use an alternative only when the workflow authorizes one.
 Never install, enable or disguise an unavailable skill.
-Forward the resolved review mode, including the fresh default, so nested reviewers never need to ask again.
-Pass along approved reviewer settings, access and any explicit thread creation request without expanding their scope.
-Invocation alone grants no permissions.
+Forward the review mode, reviewer settings, access and thread authorization for the specific assignment without expanding their scope.
+Preserve the [child runtime](#child-runtime) authorization for one continuous `co-review` thread.
+Skill invocation alone grants no other permissions.
 
 ### 4. Run records and ownership
 

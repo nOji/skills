@@ -21,7 +21,8 @@ Fill and confirm missing settings for the requested roles before launch.
 Keep the plan reviewer separate from the orchestration prompt.
 The orchestrator setting tells the owner which model to start the thread with.
 For each review, preserve the owner's continuity choice and any explicit request for a dedicated reviewer thread.
-Otherwise default to a fresh subagent each round without asking.
+Otherwise use continuous review for plan and implementation `$co-review` assignments and a fresh subagent each round for coordinator-managed checkpoints.
+For each continuous `$co-review`, include “create and reuse one dedicated T3 reviewer thread for this assignment” in the review instructions without separate confirmation.
 
 Use one reusable assignment for sessions with the same instructions and label any variants with the sessions they cover.
 The editable template proposes a per-session review inside that assignment.
@@ -61,7 +62,8 @@ For each session, send its entire quoted assignment in the initial dispatch, str
 Wait for the assignment's final report without managing its internal steps.
 > In {workspace}, implement only {session file or inline section} of {plan path}.
 > After implementation and verification, follow these instructions before reporting completion.
-> $co-review this session in {workspace} with <provider, model, reasoning, speed, continuity and any explicit reviewer thread request>.
+> $co-review this session in {workspace} with <provider, model, reasoning, speed and continuity>.
+> <Insert the dedicated thread request above for continuous review or omit this line for fresh reviewers.>
 > Read https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md and follow it.
 > Keep reviewers in this checkout, pass them its absolute path and resolve findings through mutual agreement.
 > Report changed files and checks, then wait for your commit turn.
@@ -107,7 +109,7 @@ You can also use the prompt in `ORCHESTRATE.md` to start it yourself.”
 
 Show the workspace, proposed model configurations for the requested roles, applicable reviewer continuity and schedule together.
 Specify one implementation subagent per session.
-Confirm only outstanding settings and permissions for the orchestration thread, any explicitly requested reviewer threads and local commits before starting.
+Confirm only outstanding settings and permissions for the orchestration thread, coordinator-managed reviewer threads and local commits before starting.
 Update the prompt with the confirmed choices before committing or launching.
 If review was skipped, commit the plan locally before launch.
 Use `t3_thread_launch` to create a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.
