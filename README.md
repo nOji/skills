@@ -171,14 +171,9 @@ Here’s how a retry bug might come up in review.
 <details>
 <summary>Choosing a reviewer for follow-up rounds</summary>
 
-By default, each round starts a fresh subagent with the original brief, prior findings and responses.
-Your agent skips the session question.
-
-Add “keep the same reviewer through the fixes” for continuous review.
-On T3 versions that support follow-ups to finished subagents, the reviewer keeps its context without opening a top-level thread.
-If you prefer a dedicated thread or your host requires one, you can authorize it once in the request, an approved plan or your global agent instructions.
-
-> If T3 cannot resume a reviewer subagent and I request continuous review, create and reuse one dedicated T3 reviewer thread for that assignment.
+By default, `$co-review` asks your agent to open one dedicated T3 reviewer thread and reuse it through all fixes without asking for separate permission.
+Add “use a fresh reviewer each round” to start a new subagent with the original brief, prior findings and responses each time.
+In both modes, your agent shares its thread link and tells the reviewer which exchanges to read for context.
 
 </details>
 

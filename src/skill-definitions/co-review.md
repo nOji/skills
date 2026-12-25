@@ -12,7 +12,9 @@ Use the [review protocol](#review-protocol) and its [mutual-agreement loop](#mut
 ## 1. Configure before studying
 
 Use the [child runtime](#child-runtime) to discover reviewers before studying the subject.
-Apply [review continuity](#review-continuity) silently, defaulting to a fresh subagent each round.
+Apply [review continuity](#review-continuity) silently.
+For continuous review, whether requested explicitly or selected by default, treat the user's `co-review` invocation as an explicit request to create and reuse one dedicated top-level T3 reviewer thread for this assignment.
+Launch it in the first round without asking for thread permission, including when the invocation is part of an approved implementation assignment.
 Resolve only missing reviewer settings under the [delegation rules](#delegation-rules).
 Honor any approved orchestration decisions and return missing choices to the coordinator when delegated.
 
@@ -21,7 +23,8 @@ Honor any approved orchestration decisions and return missing choices to the coo
 Use the named subject or, by default, this conversation's work including relevant committed and uncommitted changes.
 Reconstruct the goal and file list from context and cheap Git metadata without pre-reading code to seed the review.
 
-Build the protocol's [review brief](#review-brief) with the invoking thread link, the user's review instructions and any original implementor report.
+Build the protocol's [review brief](#review-brief) with the user's review instructions and any original implementor report.
+Include your own [invoking thread](#invoking-thread) link and the relevant conversation range in every launch and follow-up, for both dedicated threads and subagents.
 Use one reviewer per round for all applicable checks.
 Record the ownership boundary and pre-review baseline.
 Launch the reviewer in normal mode with the no-repair instructions.

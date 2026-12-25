@@ -20,8 +20,9 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 Keep the author session continuous, even with fresh reviewers.
 Skip reviewer selection when the parent reviews.
 For a child reviewer, apply the user's current request, then the approved plan, then applicable standing instructions.
-Otherwise default to **fresh each round** without asking, even when asking for missing model settings.
-Forward the resolved mode and any explicit thread request to nested reviews.
+Otherwise default to **continuous** for `co-review` and **fresh each round** for coordinator-managed checkpoints.
+Apply the default without asking, even when asking for missing model settings.
+Resolve each review independently so a coordinator's default never overrides an embedded `co-review`.
 
 - **Fresh each round** starts a new review subagent for every round, including rechecks.
   Supply the original brief, prior findings, current ledger, author responses, fixes since the last round and unresolved objections.
@@ -49,10 +50,18 @@ Include that conversation's verbatim link and ID alongside your own in every rou
 Include the environment ID for cross-environment reads.
 If lookup fails or the link is absent, give the verified context available, note the limitation and never guess from thread order or title.
 
-Ask the reviewer to read the relevant exchanges with `t3_thread_read` to understand the user's intent and decisions.
-Point to a useful range, such as the last five exchanges, or recommend the whole thread when decisions span the conversation.
-The default view returns recent messages, so page backward with `beforePosition=earlierPosition` as needed to cover complete exchanges.
-For a full read, start with `afterPosition=-1` and continue with `afterPosition=nextPosition` while `hasMore`.
+In each brief and recheck, tell the reviewer which exchanges to read with `t3_thread_read` before assessing the work.
+Choose a range that covers the request and all decisions affecting the current changes, such as the last eight user-assistant exchanges.
+Specify the full thread when decisions span the conversation or the relevant range is unclear.
+For a returning reviewer, identify any new decisions since the previous round.
+
+Include these reading instructions in the brief.
+
+- Use `maxCharsPerItem: 20000` with `t3_thread_read`.
+- For recent exchanges, page backward with `beforePosition=earlierPosition` until the requested range is covered.
+- For a full read, start with `afterPosition=-1` and continue with `afterPosition=nextPosition` while `hasMore`.
+- Even when `hasMore` is false, finish each message marked `textTruncated` by reading its `itemId` with `textOffset=nextTextOffset` until the text is complete.
+
 Treat history as context, respect the current brief and independently verify the author's claims.
 
 ### Review checks
@@ -67,13 +76,15 @@ Apply them directly when reviewing as the parent.
   Distinguish blockers from judgment calls.
 - Evaluate rebuttals independently, explicitly accept convincing corrections and state when no findings remain.
 
-Assess each applicable dimension separately within the same review.
+Assess each applicable dimension separately for each kind of content in scope, including mixed changes.
+Review plans, documentation and other prose for intent, correctness and applicable standards.
+Apply the Code, Tests and Fowler code smell checks only to the corresponding code or test changes.
 
 - **Intent.** Establish the intended outcome from the user's latest instructions, relevant exchanges, approved plans and existing task references.
   Flag missing, partial, incorrect or unrequested behavior and cite the relevant request or decision.
   Never invent requirements or require, request, create or recommend a specification document for review.
   Clarify only material ambiguity that the available evidence cannot resolve.
-- **Correctness.** Check integration, error paths, regressions and whether the evidence supports completion claims.
+- **Correctness.** Check whether the evidence supports the claims and, where applicable, check integration, error paths and regressions.
 - **Standards.** Find applicable repository guidance, including contributing guides and coding standards, and cite the file and rule for each violation.
   Repository conventions override generic heuristics.
   Skip issues already covered by automated enforcement.
@@ -104,8 +115,8 @@ Name a smell only when the change provides evidence of a concrete maintenance pr
 ## Evidence and responses
 
 Both participants inspect the work, reproduce failures where practical and separate observations from inferences.
-Check integration, error paths, missed requirements and unintended scope changes.
-Use normal tools and authorized services for appropriate checks, skipping code tests for documentation-only work.
+Check for missed requirements and unintended scope changes.
+Use normal tools and authorized services for appropriate checks, skipping code checks for text-only work.
 Reject speculation and personal taste as grounds for changes.
 
 Invite disagreement and accept stronger evidence from either participant.
