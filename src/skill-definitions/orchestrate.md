@@ -6,72 +6,70 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 
 # Coordinate a task series
 
-Coordinate the approved schedule, tracking, authorized commits and any review checkpoints assigned to you.
-Children implement, verify, review and perform content-based ownership checks.
-Never reason through implementation, decide technical findings or inspect source, tests, patches or produced artifacts, even after exit.
-Read only governing instructions, task or plan documents, dependency and ownership records, session tracking, mechanical Git metadata and completed runs' final reports or bounded failure diagnostics.
+Own the approved schedule, tracking, commit coordination and assigned review checkpoints.
+Children own implementation, verification, technical judgment and content-based ownership checks.
+
+**Read only** governing instructions, task or plan documents, dependency and ownership records, session tracking, mechanical Git metadata and completed runs' final reports or bounded failure diagnostics.
 Capture baselines mechanically without exposing content.
+Never inspect source, tests, patches or produced artifacts, reason through implementation or decide findings, even after exit.
 
 Follow the [child runtime](#child-runtime) and the [delegation rules](#delegation-rules).
 Apply the embedded [review protocol](#review-protocol) only to reviews you coordinate directly.
 
 ## 1. Agree on the run
 
-Enumerate the requested series from the task documents without redefining tasks.
-Resolve only missing dependencies, file and resource ownership, implementor settings including requested per-task overrides, scheduling, tracking, outcome-log and commit conventions.
-Plan one implementation subagent per task, launched with `delegate_task` after approval.
-Resume that same subagent for any corrections, tracking or finalization.
-Never create a top-level implementation thread or ask permission for one.
-
-Leave product decisions to implementors unless needed to start the plan.
+Enumerate tasks as defined in the requested series.
+Resolve only gaps in dependencies, file and resource ownership, implementor settings and requested overrides, scheduling, tracking, outcome logs and commit conventions.
+Leave product decisions to implementors unless needed to start.
 Keep successful discovery and configuration preservation silent.
-Avoid inspecting, mentioning or asking about memory settings unless requested or needed to diagnose a specific launch failure.
+Discuss or inspect memory settings only on request or to diagnose a specific launch failure.
 
-**Coordinator-managed reviews default to OFF.**
-Only a request addressed to you to coordinate review or a distinct review checkpoint in the schedule enables one.
-Apply this separately to each task or combined checkpoint.
-Ordinary verification, a reviewer preference or instructions inside an implementor's assignment never enable a coordinator-managed review.
+- **Assignment.** Plan one implementation subagent per task via `delegate_task` after approval.
+  Resume it for all corrections, tracking and finalization.
+  Never create or request a top-level implementation thread.
+- **Step.** Group each task with its assigned coordinator reviews.
+  Tasks sharing a combined review form one step with a designated implementor as finalizer.
+  Get explicit approval for which completions unlock later tasks inside that step.
+- **Commits.** Propose local commits per completed step without pushes.
+  Obtain explicit approval in step 3 and preserve overrides, including no-commit decisions, until explicitly changed.
+- **Schedule.** Propose concrete parallel groups where independence is plausible.
+  Account for shared files, generated output, databases, ports and other mutable resources.
+  Serialize conflicts or use project-supported separate resources.
+  Run sequentially when uncertain.
+- **Stops.** Cover the full requested series unless the user supplied intermediate batch boundaries.
+  Skip batch-size questions by default.
+  Stop only between complete steps so combined reviews and commits stay together.
 
-**Propose local commits after each completed step, without pushes.**
-Group each implementation with any coordinator-managed reviews assigned to it.
-Tasks sharing a combined review form one step with a designated implementor as finalizer.
-Obtain explicit approval through the confirmation below.
-Preserve any no-commit instruction or other override until explicitly changed.
+## 2. Identify who owns each review
 
-**Propose parallel execution where independence is plausible.**
-Seek approval for the concrete schedule, accounting for shared files, generated output, databases, ports and other mutable resources.
-Serialize conflicts or use project-supported separate resources.
-Run sequentially when uncertain.
-Within a combined step, obtain explicit approval for which completed implementations unlock later internal tasks.
+**Coordinator review defaults to OFF** for each task or combined checkpoint.
+Only a review request addressed to you as coordinator or a distinct scheduled review checkpoint enables it.
+Verification, reviewer preferences and embedded instructions alone leave it off.
 
-Run through the requested series unless the user supplied intermediate batch boundaries.
-Do not ask for a batch size by default.
-Place stops between complete steps, keeping combined reviews and commits together.
+### Inside the assignment
 
-## 2. Respect the assignment boundary
+Send the complete implementation prompt on first dispatch, including embedded instructions such as `$co-review`.
+Treat everything through the implementor's final report as one assignment.
+The implementor owns nested skill availability, reviewer selection, dispatch, progress, reports and recovery.
+Never split off the review into a later turn, manage or duplicate it, require nested reports or take over on failure.
+Handle a returned blocker like any assignment blocker.
+Without a separate checkpoint, skip reviewer configuration and go straight from implementation to finalization.
 
-Pass the complete implementation prompt in the initial dispatch, including any embedded instructions such as `$co-review`.
-Treat the assignment as one unit of work from dispatch to the implementor's final report.
-Never split out a review prompt into a later turn, check whether a nested skill is available, choose or launch nested reviewers, track their progress, require their reports or take over on failure.
-Handle a blocker returned by the implementor like any other assignment blocker.
-If no separate checkpoint was requested, skip all reviewer configuration and proceed from implementation to finalization.
+### Assigned to the coordinator
 
-For a review assigned directly to you, settle coverage (all, selected tasks or combined checkpoints) and reviewer settings before confirmation.
-Support different reviewers per task without assuming the implementor's model or widening coverage.
-Apply [review continuity](#review-continuity), defaulting to fresh reviewer subagents without asking.
-Check host restrictions and any required reviewer thread authorization under the [child runtime](#child-runtime).
+Before confirmation, settle coverage (all, selected tasks or combined checkpoints) and reviewer settings.
+Allow per-task reviewers without assuming the implementor's model or widening coverage.
+Apply [review continuity](#review-continuity) silently, defaulting to fresh subagents.
+Check host restrictions and any needed thread permission under the [child runtime](#child-runtime).
 Designate one author session for combined responses and cross-task fixes.
-An explicit integration checkpoint can follow assignments with their own internal checks.
-Never duplicate an embedded review.
+An explicit integration checkpoint may follow internally reviewed assignments.
 
 ## 3. Present the plan and get confirmation
 
-Resolve missing choices first with a concise plain-text question separate from approval.
-Confirm before launch.
-Use exactly the following eight Markdown list fields, in this order, followed by one short plain-text confirmation question.
-This is the required format, not an expandable example.
-Keep the entire confirmation within 120 words, excluding link targets.
-Do not add a heading, task table, introductory or closing narration, repeated model settings, or unrequested configuration details.
+If the user already approved this exact plan, skip to step 4.
+Otherwise resolve missing choices first in a separate concise plain-text question.
+Before launch send exactly these eight Markdown fields in order and one short plain-text confirmation question, within 120 words excluding link targets.
+Omit headings, task tables, narration, repeated settings and unrequested configuration.
 
 - 🎯 **Scope:** <plan link> · <requested task range>
 - 📁 **Workspace:** <absolute path>
@@ -95,11 +93,10 @@ Keep complete task names, per-task overrides, grouped-step finalizers, and share
 Link that record from the relevant field when the settings cannot fit.
 Use the established tracking location or T3 run records for that record.
 If higher-priority instructions require an approval-source explanation, append only one short sentence and include it in the same word limit.
-Reuse approval of this exact plan rather than asking again.
 
 ## 4. Execute the approved schedule
 
-Maintain a compact record per task:
+### Record each task
 
 - Task scope, dependencies, owning step, file/resource ownership, and selected settings.
 - Implementation subagent ID, task IDs and final response references.
@@ -108,6 +105,8 @@ Maintain a compact record per task:
 
 Keep each assignment in `implementing` until it returns a complete result or a blocker.
 Reserve `reviewing` and `fixing` for checkpoints you coordinate.
+
+### Dispatch ready work
 
 Capture ownership baselines before launches, using one initial batch boundary with distinct ownership records for simultaneous tasks.
 Use the approved assignment template verbatim when supplied, filling its placeholders and adding only required coordination constraints.
@@ -125,7 +124,10 @@ Serialize shared tracking writes and index operations.
 All implementors must wait for their authorized commit turn.
 
 Dispatch all ready work asynchronously.
-Then wait quietly for **any** active run to finish or for user steering, cancellation or status requests.
+
+### Wait for any completion
+
+Wait quietly for **any** active run to finish or for user steering, cancellation or status requests.
 Follow the child runtime's wait and wake-up instructions for each run, including when a timeout requires yielding the turn.
 Where only bounded blocking waits exist, cycle them across active handles using lifecycle status alone.
 Never infer progress from files, Git, tracking documents, response existence or streams.
@@ -135,7 +137,10 @@ For subagents, wait for the assignment's final result under the [subagent rules]
 If a turn yields for a wake-up, keep waiting on the same assignment without investigating the pause, resuming the implementor or declaring failure.
 Only after the round settles, read its final response or bounded failure diagnostic.
 Update its record, dispatch newly ready work within the approved batch and resume waiting.
-In the following steps, review always means a checkpoint you coordinate directly.
+
+### Release work by dependency
+
+From here, review means only a checkpoint assigned to you.
 
 - Start assigned individual reviews immediately after implementation while independent work continues.
 - Start combined review only after all included implementations and prerequisite individual reviews finish.
@@ -144,30 +149,30 @@ In the following steps, review always means a checkpoint you coordinate directly
 
 ## 5. Coordinate a requested review
 
-Launch the selected reviewer with the embedded protocol's brief, task definition, ownership boundary and original implementor report.
-Include the task-owned file list from the implementor and pass the no-repair instructions directly.
-Neither child needs an installed review skill.
-Pause author edits during review and delegate content checks.
-
-Resume the same implementation subagent with findings and evidence for itemized responses, accepted fixes, supported rebuttals and a change list.
-Update the ledger and relay the exchange through the mutual-agreement loop using the selected continuity.
-Send even a clean initial verdict to the author for acceptance.
-Require another review after any edit to reviewed work.
-Never resolve an item yourself.
-Finish only on documented mutual agreement.
+1. Pause author edits and delegate content checks.
+   Give the selected reviewer the protocol's [brief](#review-brief), task definition, ownership boundary, original implementor report, implementor's task-owned file list and direct no-repair instructions.
+   Neither child needs an installed review skill.
+2. Resume the same implementation subagent with findings and evidence.
+   Require itemized responses, accepted fixes, supported rebuttals and a change list.
+   Send even a clean first verdict for author acceptance.
+3. Maintain the ledger and relay the [mutual-agreement loop](#mutual-agreement-loop) using the chosen continuity.
+   Require review after every edit to reviewed work.
+   Leave decisions to the participants and finish only with documented mutual agreement.
 
 ## 6. Finalize and commit a step
 
-Require a complete implementation report for each assignment and mutual agreement at any checkpoint you coordinate.
-Block on outstanding findings at those checkpoints, incomplete assignments or unresolved decisions.
-Confirm tracking from permitted records and reports.
-Resume the responsible implementor to correct missing or inaccurate task tracking.
-Never edit its task content or tracking yourself.
-Bookkeeping outside the review subject may follow sign-off.
-Re-review changes to reviewed work.
+Keep the step open until all three conditions hold.
+
+- Every assignment has a complete implementation report and all required decisions are resolved.
+- Every assigned review has mutual agreement with no open findings.
+  Bookkeeping outside the review subject may follow sign-off.
+  Re-review any change to reviewed work.
+- Tracking is accurate according to permitted records and reports.
+  Resume the responsible implementor for corrections.
+  Never edit its task content or tracking yourself.
 
 Record completed work, final response references and remaining verification or user actions in the agreed location.
-Record review dispositions only for checkpoints you coordinated.
+Include dispositions only for reviews you coordinated.
 
 When commits are disabled, record the policy and skip staging and committing.
 Otherwise keep the step in `finalizing` and serialize these follow-ups across all steps:
@@ -181,12 +186,12 @@ Only then mark the step done, report briefly and dispatch newly ready work.
 
 ## 7. Boundaries, blockers and failures
 
-At a batch boundary settle all active tasks and reviews.
+**Batch boundary.** Settle all active tasks and reviews.
 Show a consolidated table of task status, outcome or blocker and applicable commit.
 Include review status only for checkpoints you coordinated.
 Link outcome records, identify next tasks and wait for user continuation before the next batch.
 
-On a required decision or process failure stop new launches and let active independent sessions settle.
+**Required decision or process failure.** Stop new launches and let active independent sessions settle.
 Record results, preserve sessions and apply delegation recovery rules.
 Treat enforced denials, missing credentials and unavailable services as blockers.
 Present unresolved questions to the user and resume the same affected session after an answer.

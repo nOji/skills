@@ -1,50 +1,53 @@
 ---
 name: co-review
-description: Get an independent review of a plan, diff or task output in T3 Code and resolve findings with the reviewer until both agents agree.
+description: Request independent T3 Code review of a plan, diff or task output. Resolve findings with the reviewer until both agree on the final state.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Resolve an independent review
 
-You are the author and own fixes.
-Use the [review protocol](#review-protocol) and its [mutual-agreement loop](#mutual-agreement-loop) with a child reviewer.
+You are the author.
+You and one reviewer assess the same work independently each round.
+You alone make fixes.
 
-## 1. Configure before studying
+## 1. Configure before studying the subject
 
-Use the [child runtime](#child-runtime) to discover reviewers before studying the subject.
-Apply [review continuity](#review-continuity) silently.
-For continuous review, whether requested explicitly or selected by default, treat the user's `co-review` invocation as an explicit request to create and reuse one dedicated top-level T3 reviewer thread for this assignment.
-Launch it in the first round without asking for thread permission, including when the invocation is part of an approved implementation assignment.
-Resolve only missing reviewer settings under the [delegation rules](#delegation-rules).
-Honor any approved orchestration decisions and return missing choices to the coordinator when delegated.
+Discover reviewers through the [child runtime](#child-runtime).
+Apply [review continuity](#review-continuity) silently and resolve only missing settings under the [delegation rules](#delegation-rules).
+When delegated, honor approved orchestration decisions and return missing choices to the coordinator.
 
-## 2. Brief and launch
+For continuous review, explicit or default, the invocation authorizes one dedicated top-level T3 reviewer thread.
+Launch it in round one without asking again and reuse it for every recheck, including inside an approved implementation assignment.
 
-Use the named subject or, by default, this conversation's work including relevant committed and uncommitted changes.
-Reconstruct the goal and file list from context and cheap Git metadata without pre-reading code to seed the review.
+## 2. Prepare each round
 
-Build the protocol's [review brief](#review-brief) with the user's review instructions and any original implementor report.
-Include your own [invoking thread](#invoking-thread) link and the relevant conversation range in every launch and follow-up, for both dedicated threads and subagents.
-Use one reviewer per round for all applicable checks.
-Record the ownership boundary and pre-review baseline.
-Launch the reviewer in normal mode with the no-repair instructions.
+Use the named subject, otherwise this conversation's work across relevant commits and pending changes.
+Derive the goal and file list from context and cheap Git metadata.
+Leave code inspection until dispatch so your conclusions cannot seed the review.
+
+Record ownership and the pre-review baseline.
+Build the [review brief](#review-brief) with the user's instructions, any original implementor report and all applicable checks.
+Include your [invoking thread](#invoking-thread) link and reading range on every launch and follow-up, whichever session type you use.
+Dispatch one reviewer in normal mode with explicit no-repair instructions.
 
 ## 3. Review in parallel
 
-Every round, including rechecks, start your own independent review as soon as you dispatch the reviewer to a subagent or dedicated thread.
-Inspect the same baseline using the same scope, applicable [review checks](#review-checks) and user-requested criteria you gave the reviewer.
+On dispatch, immediately review the same baseline against the same scope, [review checks](#review-checks) and user criteria.
 Keep the work unchanged.
-Finish your review and record findings, evidence and verification limits before calling a wait tool, ending your turn or reading the reviewer's verdict, even if it arrives first.
-Then follow the child runtime's wait and completion rules.
+**Record your findings, evidence and verification limits before waiting, ending the turn or reading the other verdict**, even if it arrives first.
 
-## 4. Resolve and report
+Then follow the runtime's wait and completion rules.
+Once both reviews finish, read the final response and check for unintended edits.
 
-Once both reviews finish, read the reviewer's final response and check for unintended edits.
-Merge both sets of findings into the mutual-agreement ledger, combining duplicates and preserving disagreements.
-Send author-only findings and their proposed or applied resolutions to the reviewer for explicit disposition, even after a clean reviewer verdict.
-For the mutual-agreement loop, a clean first verdict requires both reviews to be clean and the work to be unchanged.
-Run the mutual-agreement loop through final-state review, repeating the parallel review on every dispatch.
-Apply the protocol's ownership rules throughout, including serialized staging.
+## 4. Resolve both sets of findings
+
+If both first-round reviews are clean and the work is unchanged, verify and accept the verdict to close.
+Otherwise merge duplicates in the [mutual-agreement loop](#mutual-agreement-loop) ledger and retain disagreements.
+Send even findings only you raised, with proposed or applied resolutions, for explicit disposition.
+Repeat steps 2 and 3 on every recheck until both agree on the final state.
+Apply [review ownership](#protect-ownership-during-review) throughout, including serialized staging.
+
+## 5. Report to the caller
 
 For a standalone review, report the reviewer, checks by each participant and any staging alongside the protocol's required close-out.
 Follow the user's commit-message convention for remediation and commit only when authorized.

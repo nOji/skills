@@ -1,36 +1,34 @@
 ---
 name: delegate-ui
-description: Delegate visual design and presentation to a T3 Code agent while owning feature logic, data and functional verification. Use when the user requests UI-only delegation or invokes delegate-ui.
+description: Delegate UI design and presentation in T3 Code when the user requests UI-only delegation or invokes delegate-ui. Keep feature logic and functional verification with the parent.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 ---
 
 # Implement the feature and delegate its UI
 
-You own delivery, feature logic, data and functional review.
-Keep one UI worker in a continuous session for presentation and visual design within the user's requirements.
+You own delivery, feature logic, data and functional verification, including logic in shared UI files.
+One continuous UI worker owns presentation and visual decisions within the user's requirements.
 
-## 1. Select the UI worker
+## 1. Select the worker
 
-Use the [child runtime](#child-runtime) to discover workers under the [delegation rules](#delegation-rules).
-You may prepare the feature while awaiting missing selections.
-Complete selection and prerequisites before launching.
+Discover workers through the [child runtime](#child-runtime) and [delegation rules](#delegation-rules).
+Start preparation while waiting for missing selections if useful.
+Launch only after selection and the prerequisites below are complete.
 
-## 2. Prepare the functional foundation
+## 2. Verify the feature contract
 
-Capture the initial ownership baseline before implementation.
-Implement backend and frontend logic yourself, including data structures, API access, persistence, transformations, state transitions, validation, permissions and action handlers as applicable.
-This responsibility extends into shared UI files.
-Expose typed or clearly documented values and callbacks for all required states, including loading, empty, error, success and disabled conditions.
-Verify the foundation before handoff.
+1. Capture the initial ownership baseline.
+2. Implement applicable backend and frontend logic yourself.
+   Cover data structures, API access, persistence, transformations, state transitions, validation, permissions and action handlers.
+3. Expose typed or clearly documented values and callbacks for each required state, including loading, empty, error, success and disabled.
+4. Mark each integration point with a concise, syntactically valid comment giving a stable searchable ID, purpose, data, states, callbacks and required behavior.
+   Where impractical, identify the existing component or symbol and precise region in the handoff.
+5. Verify the foundation before handoff, leaving visual choices open.
 
-Mark integration points with concise, syntactically valid comments containing stable searchable identifiers, purpose, data, states, callbacks and required behavior.
-Where comments are impractical, identify the existing component or symbol and precise region in the handoff.
-Leave visual decisions open.
+## 3. Hand off all points together
 
-## 3. Batch the UI handoff
-
-Capture a handoff baseline distinguishing your work from the child's.
-Send one consolidated prompt for all integration points, using the delegation rules for worktrees and minimal context.
+Capture a handoff baseline separating your changes from the worker's.
+Send one prompt covering every integration point under the worktree and minimal context rules.
 Adapt this template with actual contracts and task details:
 
 > Implement presentation for [feature purpose and observable behavior].
@@ -51,23 +49,23 @@ Wait for the handoff round to finish before inspecting changes or editing handed
 
 ## 4. Review functionality and iterate
 
-Read the final response and compare changes with the handoff baseline.
+Read the final response and compare the work with the handoff baseline.
 Check contracts, interactions, state rendering, callback bindings and accessibility.
 Run appropriate integration checks and exercise the UI when possible.
 Inspect visual output for required content, visibility, usability, functionality and explicit requirements.
-Leave aesthetics and visual remedies to the child.
 
-Supply missing prerequisites yourself and update the contract.
-Reject mocks, dead controls and altered data shapes as substitutes.
-Reconcile unauthorized logic changes against the ownership baseline, preserving unrelated work.
-Return only outstanding UI work to the child.
+| Finding | Owner and action |
+| --- | --- |
+| Missing prerequisite | Supply it yourself and update the contract |
+| Mock, dead control or changed data shape used as a substitute | Reject the substitute and identify the missing behavior |
+| Unauthorized logic change | Reconcile against the ownership baseline and preserve unrelated work |
+| Outstanding UI work | Return it to the worker, leaving aesthetics and visual remedies to them |
 
-Batch prerequisites and functional findings into one follow-up to the same session with unchanged settings.
-Identify each affected point, expected behavior and evidence.
-Tie every requested correction to intended functionality, a protected contract or an explicit user requirement.
-Invite reasoned pushback against non-issues and scope creep.
-Repeat until the integrated feature works across required states with no placeholders or missing prerequisites.
-Apply delegation recovery rules on failure, preserving the session and design ownership.
+Batch updated prerequisites and functional findings in one follow-up to the same session with unchanged settings.
+For each point give evidence and expected behavior tied to functionality, a protected contract or an explicit requirement.
+Invite reasoned challenges to non-issues and scope creep.
+Repeat until all required states work with no placeholders or missing prerequisites.
+On failure apply delegation recovery while preserving the session and design ownership.
 
 ## 5. Deliver
 

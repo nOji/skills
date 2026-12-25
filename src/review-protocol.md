@@ -1,6 +1,6 @@
 # Review protocol
 
-Apply the calling workflow's roles and completion rule to the implementation, plan or other output under review.
+Choose the row for the workflow that owns this review, whether the subject is a plan, implementation or other output.
 
 | Workflow | Author | Reviewer | Coordinator | Completion |
 | --- | --- | --- | --- | --- |
@@ -17,43 +17,50 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 ## Review continuity
 
-Keep the author session continuous, even with fresh reviewers.
-Skip reviewer selection when the parent reviews.
-For a child reviewer, apply the user's current request, then the approved plan, then applicable standing instructions.
-Otherwise default to **continuous** for `co-review` and **fresh each round** for coordinator-managed checkpoints.
-Apply the default without asking, even when asking for missing model settings.
-Resolve each review independently so a coordinator's default never overrides an embedded `co-review`.
+Keep the author throughout.
+Record the author's session ID and every reviewer session ID.
+When the parent reviews, skip reviewer selection.
 
-- **Fresh each round** starts a new review subagent for every round, including rechecks.
-  Supply the original brief, prior findings, current ledger, author responses, fixes since the last round and unresolved objections.
-- **Continuous** means keep the same reviewer session for this assignment.
-  Treat “keep the same reviewer” as a continuous request and follow the [child runtime](#child-runtime) without reconfirming it.
+For each child review independently, use the current request, then the approved plan, then standing instructions.
+Apply any remaining default silently, even when asking about model settings.
 
-Apply the choice throughout the exchange.
-Preserve the author's session ID and every reviewer session ID.
+| Mode | Default for | What to dispatch |
+| --- | --- | --- |
+| Continuous | `co-review`, including embedded assignments | Resume the same reviewer for this assignment |
+| Fresh each round | Coordinator-managed checkpoints | New review subagent for every round including rechecks |
+
+Treat “keep the same reviewer” as continuous.
+Follow the [child runtime](#child-runtime) throughout without reconfirmation.
+Give each fresh reviewer the original brief, prior findings, current ledger, author responses, fixes since last round and unresolved objections.
 
 ## Review brief
 
-Supply the task, constraints, user-specified paths and scope, and task-owned changed files.
-Include any author completion report as claims to verify.
-Omit coordinator suspicions and inherited instructions.
-Forward the user's review instructions intact, including additions or corrections in later rounds.
-Apply requested checks alongside the baseline throughout the review, giving the user's scope and instructions precedence wherever they conflict.
-Require an explicit verdict on each requested check, including any limits on verification.
+Build a self-contained brief for each new reviewer.
+For a returning reviewer, send only the follow-up with updated context, required thread references and the reading range.
+
+1. Give the task, constraints, user paths and scope, and task-owned changed files.
+   Frame any author completion report as claims to verify.
+   Omit coordinator suspicions and inherited instructions.
+2. Forward the user's review instructions intact, including later additions and corrections.
+   Apply them alongside the baseline throughout, giving user scope and instructions precedence on conflicts.
+   Require a verdict and verification limits for every requested check.
+3. Include [conversation context](#invoking-thread) and the applicable [review checks](#review-checks), even for reviewers without this skill.
 
 ### Invoking thread
 
-When dispatching a reviewer, call `t3_thread_list({limit: 1})` and use the response's `currentThreadId`.
-Call `t3_thread_read({threadId: currentThreadId, limit: 1})` and include the returned `thread.link` verbatim and the thread ID in every brief and recheck.
-If you are a subagent, follow `thread.parentThreadId` with `t3_thread_read` through the subagent chain to the conversation containing the user's request.
-Include that conversation's verbatim link and ID alongside your own in every round, identifying where to read user decisions and where to find implementation context.
-Include the environment ID for cross-environment reads.
-If lookup fails or the link is absent, give the verified context available, note the limitation and never guess from thread order or title.
+On every launch and recheck, give the reviewer both the source of user decisions and the implementation context.
 
-In each brief and recheck, tell the reviewer which exchanges to read with `t3_thread_read` before assessing the work.
-Choose a range that covers the request and all decisions affecting the current changes, such as the last eight user-assistant exchanges.
-Specify the full thread when decisions span the conversation or the relevant range is unclear.
-For a returning reviewer, identify any new decisions since the previous round.
+1. Call `t3_thread_list({limit: 1})`, then `t3_thread_read({threadId: currentThreadId, limit: 1})` with the returned `currentThreadId`.
+   Include your thread ID and verbatim `thread.link`.
+2. As a subagent, follow `thread.parentThreadId` via `t3_thread_read` up to the conversation containing the request.
+   Include its ID and verbatim link alongside yours.
+   Supply the environment ID for cross-environment reads.
+   If lookup or a link fails, give verified context and the limitation.
+   Never infer identity from title or ordering.
+3. Specify which exchanges to read before assessment.
+   Choose a range covering the request and all relevant decisions, such as the last eight user-assistant exchanges.
+   Specify the full thread if decisions span it or the range is unclear.
+   Identify decisions added since a returning reviewer's last round.
 
 Include these reading instructions in the brief.
 
@@ -66,8 +73,8 @@ Treat history as context, respect the current brief and independently verify the
 
 ### Review checks
 
-Include these instructions and the applicable criteria below in the reviewer's brief, even when the reviewer lacks this skill.
-Apply them directly when reviewing as the parent.
+Apply these checks yourself when reviewing as parent.
+Give the reviewer these instructions.
 
 - Check the actual work and relevant dependencies against requirements.
 - Identify defects, omissions, regressions and unsupported claims.
@@ -76,9 +83,8 @@ Apply them directly when reviewing as the parent.
   Distinguish blockers from judgment calls.
 - Evaluate rebuttals independently, explicitly accept convincing corrections and state when no findings remain.
 
-Assess each applicable dimension separately for each kind of content in scope, including mixed changes.
-Review plans, documentation and other prose for intent, correctness and applicable standards.
-Apply the Code, Tests and Fowler code smell checks only to the corresponding code or test changes.
+Assess each applicable dimension separately for each content type, including in mixed changes.
+Apply intent, correctness and standards to all work, including plans and prose.
 
 - **Intent.** Establish the intended outcome from the user's latest instructions, relevant exchanges, approved plans and existing task references.
   Flag missing, partial, incorrect or unrequested behavior and cite the relevant request or decision.
@@ -88,6 +94,9 @@ Apply the Code, Tests and Fowler code smell checks only to the corresponding cod
 - **Standards.** Find applicable repository guidance, including contributing guides and coding standards, and cite the file and rule for each violation.
   Repository conventions override generic heuristics.
   Skip issues already covered by automated enforcement.
+
+### Code and test changes only
+
 - **Code.** Flag complexity disproportionate to the task, premature extension points and new dependencies that existing or native facilities could reasonably replace.
   Explain the concrete cost and a simpler option.
 - **Tests.** For added or changed tests, identify the behavior or regression each protects.
@@ -133,22 +142,20 @@ Answer each finding regardless of severity:
 
 ## Mutual-agreement loop
 
-For co-review and all orchestration reviews, maintain a compact ledger with stable IDs.
-Use `open`, `fixed-awaiting-review`, `rebutted-awaiting-response` and `closed-both-agreed`.
-Retain unresolved arguments, evidence and agreed resolutions when compacting history.
+For `co-review` and orchestration reviews, track findings by stable ID in a compact ledger.
+Retain unresolved arguments, evidence and agreed resolutions through compaction.
 
-1. Return findings to the author for verification, fixes and responses.
-   A clean first verdict closes immediately if the author verifies and accepts it without edits.
-2. Update the ledger and send it, the responses and every edit since review, including unrequested changes, to the reviewer using the chosen continuity.
-3. The reviewer inspects the current work, checks fixes for regressions and explicitly closes or contests each item by ID.
-4. Return new or contested items to the same author and repeat.
-
-Every subsequent edit to reviewed work requires review of the affected final state.
-Recheck conclusions affected by later dependency changes.
-Rebuttals require explicit reviewer acceptance.
-Silence, reduced severity or a general "no blockers" cannot resolve outstanding items.
-
-Finish only with every item `closed-both-agreed`, author acceptance of the final disposition and a reviewer verdict covering the final state.
+1. **Open.** Mark findings `open` and return them to the author for verification and itemized responses.
+   A clean first verdict closes immediately only if the author verifies and accepts it without edits.
+2. **Respond.** Record `fixed-awaiting-review` or `rebutted-awaiting-response` as applicable.
+   Send the ledger, responses and every edit since review, including unrequested changes, using the selected continuity.
+3. **Recheck.** The reviewer inspects the current work for regressions and explicitly closes or contests each ID.
+   Recheck conclusions affected by dependency changes.
+   Return new and contested items to the same author and repeat.
+4. **Close.** Require `closed-both-agreed` on every item, author acceptance of the final disposition and a reviewer verdict on the final state.
+   Rebuttals need explicit reviewer acceptance.
+   Silence, lower severity or a general “no blockers” leaves items open.
+   Every later edit to reviewed work requires review of the affected final state using the chosen continuity.
 
 ## Supervisor sign-off
 
@@ -161,18 +168,16 @@ Otherwise tell the implementor about those edits in the next round.
 
 ## Protect ownership during review
 
-Apply the [delegation rules](#delegation-rules) for baselines and ownership.
-Pause author edits during review.
-Independent work may continue only on nonconflicting files and mutable resources.
-
-After each review check for unintended edits, accounting for expected concurrent changes.
-Undo only proven reviewer deltas.
-Preserve uncertain changes and resolve ownership before continuing.
-Never restore a repository-wide snapshot over concurrent work.
-
-In single-writer workflows stage only reviewed task-owned hunks when useful as a round boundary.
-Leave inseparable mixed changes unstaged.
-Parallel work requires a serialized staging or commit turn from the coordinator.
+- **Before review**, apply the [delegation rules](#delegation-rules) for ownership and baselines.
+  Pause author edits until the round ends.
+  Independent work may continue only on nonconflicting files and mutable resources.
+- **After each round**, compare against the baseline, allowing for expected concurrent work.
+  Undo only proven reviewer deltas.
+  Preserve uncertain changes and resolve ownership before continuing.
+  Never restore a repository-wide snapshot over concurrent work.
+- **At a staging boundary**, a single writer may stage reviewed task-owned hunks when useful.
+  Leave inseparable mixed changes unstaged.
+  Parallel work requires a serialized staging or commit turn from the coordinator.
 
 ## Decisions and close-out
 
