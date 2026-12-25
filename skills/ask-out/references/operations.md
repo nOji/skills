@@ -1,9 +1,13 @@
 # Running Ask Out
 
-Use the absolute installed path to `scripts/ask.mjs` as `ASK`.
 Run on the owner's machine where the process can outlive the invoking turn.
+Use the absolute installed path to `scripts/ask.mjs` as `ASK`.
 Respect host permissions and user restrictions.
 Never use a system-wide install, a second agent, periodic model invocations or a new connection to T3.
+
+- Starting a session? [Choose delivery](#notifications-and-manual-checks) before [launch](#check-and-launch).
+- Managing a session? Use the [command table](#commands) and current revision.
+- Handling a submission? Check [attachments](#inspect-attachments) before [completion](#completion-and-recovery).
 
 ## Check and launch
 
@@ -20,12 +24,16 @@ The private owner label and note never appear in the deck.
 Keep long-lived secrets out of command arguments and any exported materials.
 Only use `--local` for an explicitly local run without a tunnel.
 
+### Tunnel and local access
+
 By default the CLI starts one loopback server and one independent [Quick Tunnel](https://developers.cloudflare.com/tunnel/get-started/quick-tunnels/) per questionnaire.
 An installed `cloudflared` takes precedence.
 Where permitted, missing binaries for macOS and Linux x64/arm64 or Windows x64 are downloaded from the pinned [official release](https://github.com/cloudflare/cloudflared/releases/tag/2026.12.0) and verified against its SHA-256 checksums before use.
 The macOS archive requires `tar`.
 Report installation, network, blocked background execution or tunnel failures explicitly.
 Do not claim a public link from a local-only run.
+
+### Process lifetime
 
 By default the server runs as a detached Node process.
 For macOS desktop hosts that terminate detached processes after each turn, add `--launchd` to `start`, including for manual sessions.
@@ -34,6 +42,8 @@ The flag starts one temporary job per questionnaire and checks the local server 
 The job unregisters when the server exits and installs no login item.
 If macOS blocks startup, report the error and keep the deck for retry in an authorized environment.
 Do not substitute a shell background task or change the notification mode to work around a blocked launch.
+
+### Invitation privacy
 
 Give the owner the complete returned URL with its `#` fragment.
 The fragment is the invitation secret.
@@ -44,8 +54,14 @@ Do not publish private materials or send the link to third parties yourself.
 
 ## Notifications and manual checks
 
-Use only the original T3 thread ID obtained from the current host tools.
-Run the read-only doctor and launch in the same authorized host environment.
+Use the original T3 thread ID obtained from current host tools.
+Run the read-only doctor and launch in the same authorized environment.
+Choose manual operation for structured input or unverifiable thread state.
+With automatic delivery, use plain-text questions in the originating thread.
+Never treat a notice as an owner answer or authorization.
+
+### Verify automatic delivery
+
 A sandbox that blocks loopback can prevent even the CLI status check from connecting.
 The CLI looks for the executable at `T3CODE_CLI_PATH`, then in `~/.t3/bin`, `~/.local/bin` and the shell PATH.
 The CLI checks `t3 thread show` with zero messages and uses the existing local `t3` executable to send a fixed event containing session ID, event type and revision.
@@ -54,9 +70,8 @@ A background process checks local readiness only while an event is pending.
 It defers delivery while the target is active or awaiting input, checking twice for idle state before sending.
 The [host CLI](https://t3.codes/docs/outside-agents#host-scripts-t3-thread) can treat a message as a pending prompt answer.
 Status and send are separate calls and there is a residual race.
-Use plain-text questions in the originating thread while automatic delivery is active.
-Use manual operation if the thread uses structured input or the CLI cannot verify state.
-Never treat a questionnaire notice as the owner's answer or authorization.
+
+### Delays and fallback
 
 A session can signal clarifications, submissions or tunnel process exit.
 Viewing, drafts and navigation never wake the agent.
@@ -72,7 +87,8 @@ File names in copied responses do not transfer the files.
 
 ## Commands
 
-Use the exact ID returned at launch.
+Use the exact launch ID and the revision you read before deciding.
+On a stale revision read again and reconcile before retrying.
 Treat `list` and `status` outputs as private because they include invitation links.
 The CLI registry lives at `~/.agents/skills/.ask-out/sessions/`.
 Do not access another conversation's answers unless the owner requested inspection or takeover.
@@ -91,16 +107,21 @@ Do not access another conversation's answers unless the owner requested inspecti
 | `accept ID --revision N` | Confirm submitted answers were processed and display completion before deleting session files |
 | `close ID --revision N` | Cancel, stop and delete the named session, including unprocessed data, only on owner instruction |
 
-Use the revision read before making decisions.
-On a stale revision read again and reconcile before retrying.
+## Revise a live deck
+
+Resolve pending clarifications before replacing affected questions.
+Use a new ID where the meaning changed.
 A question ID carries its answer across revisions if its definition is unchanged.
 Changed definitions and affected branches require new answers.
 Use `--reset id,id` for questions whose meaning changed via shared context.
-Resolve pending clarifications before replacing affected questions.
-Use a new ID where the meaning has changed.
+
+### Browser drafts
+
 Browser drafts in IndexedDB include files and survive reloads on the same origin and browser profile, subject to quota and eviction.
 They are cleared on confirmed submission.
 A closed browser cannot be remotely wiped.
+
+## Inspect attachments
 
 Use the attachment directory from `read` and only opaque IDs from submitted attachment records.
 Never use a respondent-supplied filename as a path.
@@ -119,6 +140,9 @@ Communicate accepted decisions to the owner before `accept`.
 It gives the browser a chance to acknowledge the completion screen, with a 30-second fallback.
 It stops the verified tunnel child, closes the servers and deletes the session directory.
 Browser sound and automatic tab closure are best effort.
+
+### Stale, lost or transferred sessions
+
 Use `status` or `list` to investigate suspected stale sessions.
 Never signal processes by a stored PID or process name.
 

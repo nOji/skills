@@ -1,7 +1,14 @@
 # Author a questionnaire
 
-Pass one JSON object to the CLI.
-For example, from a shell with `ASK` pointing at the installed script:
+Write for the person deciding.
+Keep technical terms only when needed.
+State only established product behavior, business policies and owner positions.
+Never invent missing facts.
+For example, replace “Should subsequent mutations invalidate approval metadata?” with “Sam corrected a name after approval. Which changes should require another review?”
+
+## Validate one JSON object
+
+With `ASK` pointing at the installed script, pass the deck on stdin or by file path.
 
 ```sh
 node "$ASK" validate - <<'DECK'
@@ -20,24 +27,26 @@ node "$ASK" validate - <<'DECK'
 DECK
 ```
 
-A useful edit turns “Should subsequent mutations invalidate approval metadata?” into “Sam corrected a name after approval. Which changes should require another review?”
-Keep implementation terms when the respondent actually needs them.
-Do not invent product behavior, business policies or the owner's position.
+## Build the deck
 
-## Deck
+1. Supply `title` and a nonempty `questions` array.
+   Include `by` only for an approved requester name.
+2. Use `intro` for shared context before the first question.
+   Respondents can reopen it from any question or review without losing their place.
+   Omit it when one slide suffices.
+3. Give each question a stable `id`, `prompt` and `kind`.
+   Start IDs with a letter, followed by letters, numbers, underscores or hyphens, up to 64 characters total.
+   Optional `title`, `context` and collapsed `details` should add information beyond the prompt.
 
-- `title` and a nonempty `questions` array are required.
-  Use optional `by` only for an approved requester name.
-- `intro` is optional shared context shown before the first question.
-  Respondents can reopen it from any question or the review screen without leaving their place.
-  Leave it out when one slide does the job.
-- Set `lang` to a language tag and `strings` to the translated interface labels from [the English dictionary](../app/language.mjs).
-  Translate all questions, options, descriptions and follow-ups too.
-  Use `dir: "rtl"` or `"ltr"` for explicit direction.
-  Arabic, Hebrew, Persian and Urdu default to RTL.
-- Every slide needs a stable `id` (start with a letter, then letters, numbers, underscores or hyphens, at most 64 characters), `prompt` and `kind`.
-  Optional `title`, `context` and collapsed `details` are available.
-  Avoid repeating the title as the question.
+### Translation
+
+Set `lang` to a language tag and `strings` to translated labels from [the English dictionary](../app/language.mjs).
+Translate questions, options, descriptions and follow-ups too.
+Set `dir` to `"rtl"` or `"ltr"` for explicit direction.
+Arabic, Hebrew, Persian and Urdu default to RTL.
+
+### Content and branching
+
 - `intro`, `context` and `details` accept plain text or a sequence of blocks.
   Text blocks are literal strings with line breaks.
   Other blocks are objects such as `{"list":["First","Second"]}`, `{"callout":"A key distinction"}`, `{"table":[["Plan","Cost"],["Basic","$12"]]}` or `{"image":"sample.png","alt":"Short description","caption":"Optional caption"}`.
@@ -51,9 +60,9 @@ Do not invent product behavior, business policies or the owner's position.
 
 ## Controls
 
-Use option strings or objects like `{"label":"Until dispatch","detail":"After that, contact support."}`.
-Option labels must be unique.
-An option may also have an `image` path and should be understandable from its label and description.
+Choose a control that captures the decision.
+Give each option a unique label using a string or an object like `{"label":"Until dispatch","detail":"After that, contact support."}`.
+An optional `image` path may supplement a self-explanatory label and description.
 
 | Kind | Configuration |
 | --- | --- |
@@ -70,15 +79,16 @@ An option may also have an `image` path and should be understandable from its la
 | `files` | Request supporting files directly |
 | `custom` | Isolated agent-authored `html` for unusual interactions |
 
-Every question supports comments, multiple attachments, an alternative response, inability to answer and clarification.
-The confirmation step requires a response or explicit decline for every visible question.
-There is no editorial limit on respondent writing.
-The transport bounds individual JSON requests to 8 MiB and transfers attachments separately.
+### What counts as an answer
+
+Every question allows comments, multiple attachments, an alternative response, inability to answer and clarification.
+Confirmation requires a response or explicit decline for each visible question.
+Respondent writing has no editorial limit.
+Individual JSON requests are bounded to 8 MiB and attachments transfer separately.
 
 ## Custom interaction
 
-Prefer standard controls.
-For exceptional tasks, supply a self-contained HTML fragment with inline styles and scripts in `html`.
+When standard controls cannot express the interaction, supply a self-contained HTML fragment with inline styles and scripts in `html`.
 It runs inside a sandboxed frame with no same-origin access, external resources, form submissions or network APIs.
 Use the inherited document language, direction and color scheme.
 Work on narrow screens and support keyboard use.

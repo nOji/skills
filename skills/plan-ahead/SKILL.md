@@ -1,71 +1,69 @@
 ---
 name: plan-ahead
-description: Write a self-contained plan under plans/ for one session at a time, with an editable prompt for T3 Code orchestration.
+description: Write a self-contained, session-by-session plan under plans/ and an editable T3 Code orchestration prompt.
 compatibility: Plan authoring and manual execution are standalone. Delegated review and orchestration require T3 Code.
 disable-model-invocation: true
 ---
 
 # Write an execution plan
 
-## Use the project's planning skill first
+## 1. Check for a project override first
 
-Before creating files, asking questions or exploring the implementation, check the current project for `init-plan` and `oneaff-plan`.
-Look for `<name>/SKILL.md` in applicable project skill directories, including `.agents/skills/` and `.claude/skills/`, from the working directory up to the project root.
-Include symlinks, ignore global installations and skip any alias of this skill.
-Use the nearest match, preferring `init-plan` if both exist at the same level.
-On a match, immediately read and follow that skill for the original request and stop using these instructions.
-Use the rest of this skill only when neither project skill exists.
+Before questions, file creation or implementation research, search from the working directory up to the project root.
+At each level check applicable project skill directories, including `.agents/skills/` and `.claude/skills/`, for `init-plan/SKILL.md` and `oneaff-plan/SKILL.md`.
+Follow symlinks, skipping aliases of this skill and global installations.
 
-## Plan for a fresh agent
+Use the nearest match, preferring `init-plan` on ties.
+On a match, immediately read and follow it for the original request and stop here.
+Continue only when neither exists.
 
-Start every new plan under `plans/todo/<plan-name>/`.
-Create directories as needed.
-Each session must fit one context window, including required reading, implementation and checks.
-Assume the executor has the project and the plan, with no access to this conversation or planning skill.
-Record every decision, dependency, constraint and fact needed to complete the work.
-Finish with the handoff below and wait for the owner to choose the next step.
+## 2. Open the decision record
 
-## Start with `discussion.md`
+Start new plans in `plans/todo/<plan-name>/`, creating directories as needed.
+Continue existing plans in place with their history intact.
+For a new plan, create `discussion.md` on the first turn before implementation research or other plan files.
+Only a fully specified mechanical task without discussion may omit it.
 
-For a new plan, create `discussion.md` on the first turn before exploring the implementation or writing other plan files.
-For an existing plan, continue in its current folder and preserve its history.
-Only a fully specified mechanical task with no discussion may omit the record.
+Speak the owner's language and write artifacts in English.
+Quote the brief and answers separately from your interpretation.
+Translate faithfully, preserving intent, certainty, conditions, emphasis, technical terms and ambiguity.
 
-Speak to the owner in the language they use.
-Write plan artifacts in English.
-Quote the owner's brief and answers in English, translating faithfully when needed.
-Preserve intent, certainty, conditions, emphasis, technical terms and ambiguity.
-Keep the owner's words separate from your interpretation.
+Update the chronological record **every authoring turn**, including turns that ask or answer questions.
 
-Update the discussion on every authoring turn, including the turn you ask a question or receive an answer.
+- **Original brief.** Quote the request and identify requirements it already settles.
+- **Verified facts.** Record what you learned from the project and how it shaped your questions.
+- **Question rounds.** For each question record all of the following.
+  - Topic, question and recommendation.
+  - Quoted answer and what it settles or rules out.
+  - Any change of direction and why.
+  - Resulting decision numbers.
+- **Author decisions.** Record your calls, why no question was needed and consequences found during authoring.
+- **Closure.** Include any owner confirmation, rejected alternatives and reasons.
 
-- **The original brief** records the request and all requirements already settled by it.
-- **Verified facts** record what you learned from the project and how it shaped the questions.
-- **Question rounds** record each question by topic, your recommendation, the owner's quoted answer, what it settled or ruled out and the resulting decision numbers.
-  Explain when an answer changes the direction of the plan.
-- **Author decisions** record calls you made yourself, why they needed no question and any consequences discovered during authoring.
-- **Closure** records any owner confirmation and gathers the rejected alternatives and reasons.
+Append reversals and mark earlier answers superseded.
+Trace every numbered decision in `plan.md` back to this record when present.
 
-Keep the record chronological.
-When an answer changes, append the reversal and mark the earlier answer superseded.
-Every numbered decision in `plan.md` must trace back to this record when it exists.
+## 3. Settle the design
 
-## Settle decisions before writing sessions
+Establish project facts directly or through authorized research delegation.
+Settle product, design and architectural choices with the owner before assigning implementation.
 
-Resolve product, design and architectural choices with the owner before assigning implementation.
-For a settled design, author directly and ask any remaining focused questions inline.
-When multiple open decisions affect the plan or the owner requests grilling, read and follow [grilling on GitHub](https://raw.githubusercontent.com/mattpocock/skills/refs/heads/main/skills/productivity/grilling/SKILL.md).
-Wait for the owner to confirm shared understanding before proceeding from grilling to the plan.
-Look up project facts directly or delegate research when authorized.
+**Remote workflows.** For grilling, co-review and orchestration, always use the linked GitHub instructions, even when installed locally.
+At each workflow's start, resolve its repository's `main` to a commit and replace `refs/heads/main` in the raw URL with that SHA throughout the run.
 
-If a decision genuinely needs later evidence, assign it to a checkpoint with explicit blockers and name the sessions that depend on the answer.
-Once settled, record the rule and its consequence in Section 6 and update the affected handoffs.
+- **Settled design.** Author directly and ask remaining focused questions inline.
+- **Multiple open decisions or explicit grilling request.** Read and follow [grilling on GitHub](https://raw.githubusercontent.com/mattpocock/skills/refs/heads/main/skills/productivity/grilling/SKILL.md).
+  Wait for owner confirmation of shared understanding before writing the plan.
+- **Decision needs later evidence.** Assign a checkpoint with explicit blockers and name dependent sessions.
+  Once settled, record the rule and consequence in Section 6 of `plan.md` and update affected handoffs.
 
-For grilling, co-review and orchestration, always use the linked GitHub instructions, even if a local copy is installed.
-At the start of each workflow, resolve its repository's `main` to a commit and replace `refs/heads/main` in the raw URL with that SHA for the run.
-Use the pinned instructions throughout the workflow.
+## 4. Design for a fresh executor
 
-## Files and lifecycle
+Assume only the project and plan are available.
+Include every decision, dependency, constraint and fact needed without this skill or conversation.
+Fit required reading, implementation and checks for each session in one context window.
+
+### Files and lifecycle
 
 Use lowercase kebab-case for plan folders and session slugs, with zero-padded session numbers.
 
@@ -98,7 +96,7 @@ Preserve unrelated changes and never overwrite an existing destination.
 In the same step, update the plan status and prompts, find and repair references to the old path across the project and log the move.
 Keep superseded plans in `plans/done/` with `Status: SUPERSEDED (was DONE)`.
 
-## Anatomy of `plan.md`
+## 5. Write `plan.md`
 
 Keep the following sections in order and retain the numbers when a section is empty.
 Use absolute dates (`YYYY-MM-DD`).
@@ -176,7 +174,7 @@ Put topic-specific references in the affected sessions.
 
 ### 11. Execution rules
 
-Include the folder moves, executor obligations and browser handoff rules in the plan so executors can follow them without this skill.
+Include the [executor instructions](#7-make-section-11-of-planmd-self-contained) below.
 Add the invariants specific to this work.
 Follow applicable project and workspace instructions for routine checks and formatting.
 Keep the plan focused on evidence specific to the requested outcomes.
@@ -191,7 +189,7 @@ Record genuine out-of-scope work and its impact.
 For structural debt, follow the project's established convention, using GitHub issues only where customary, appropriate and authorized.
 Keep unmet requirements in the responsible session.
 
-## Anatomy of a session
+## 6. Write each session
 
 Use these sections in each `session-NN-<slug>.md` or inline equivalent.
 
@@ -208,7 +206,7 @@ Use these sections in each `session-NN-<slug>.md` or inline equivalent.
 7. **Browser scenarios.** When relevant, give the prerequisites, exact actions and expected results.
 8. **Completion summary.** Leave space for the executor's dated account.
 
-## Sizing and ordering sessions
+### Size and order by outcome
 
 - Group work by cohesive outcome and give a difficult subsystem its own session.
 - Schedule shared infrastructure and schema changes before consumers.
@@ -221,7 +219,11 @@ Use these sections in each `session-NN-<slug>.md` or inline equivalent.
 - Never collect documentation updates or plan closure in a separate final session.
   The last substantive session closes the plan.
 
-## Executor obligations
+## 7. Make Section 11 of `plan.md` self-contained
+
+Give executors the [folder lifecycle](#files-and-lifecycle), the obligations below and the [browser handoff](#browser-handoff) in the plan itself.
+
+### Executor obligations
 
 1. Read `plan.md`, the assigned session and its required reading in full.
    Confirm every blocker is `DONE` before starting.
@@ -241,16 +243,17 @@ Use these sections in each `session-NN-<slug>.md` or inline equivalent.
 7. Apply the final move if all sessions are `DONE`.
    Report the result and stop without starting another session.
 
-## Browser handoff
+### Browser handoff
 
-Run relevant browser checks only when project rules permit them and you can set up and use the environment without the owner's help.
-If the environment is unavailable, you need help or project rules reserve testing for the owner, continue the other work without pausing for setup.
-Record each unrun scenario in the session and include it in your final response with the missing prerequisite, what the owner needs to do, exact steps and expected results.
-Leave unrun checks unticked and carry outstanding scenarios into the final plan handoff.
-These follow-ups do not block later sessions or plan closure unless the owner or project explicitly requires a passing result or sign-off.
-A failure you observe remains a finding to resolve.
+Run relevant browser checks when project rules permit and you can set up and use the environment unaided.
+Resolve observed failures as findings.
 
-## Finish authoring
+When setup is unavailable, you need help or testing belongs to the owner, keep working without pausing for setup.
+For every unrun scenario, leave the check unticked and record the missing prerequisite, owner action, exact steps and expected results.
+Include it in the session and final response, carrying outstanding scenarios into the final plan handoff.
+Block later sessions or closure on these follow-ups only when the owner or project explicitly requires a pass or sign-off.
+
+## 8. Hand off and wait
 
 Once the plan and sessions are written or revised, read [the final response guide](references/final-response.md) in full before replying.
-Use it to write or refresh `ORCHESTRATE.md` beside `plan.md`, present the session table and handle the owner's choice.
+Use it to write or refresh `ORCHESTRATE.md` beside `plan.md`, present the session table and wait for the owner to choose the next step.

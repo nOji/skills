@@ -1,40 +1,50 @@
 # Hand off the plan
 
-## Prepare the prompt
+## 1. Prepare one editable prompt
 
-Write `ORCHESTRATE.md` in the plan folder, including for inline plans.
-Make the whole file one copyable prompt.
-Fill in the template with the absolute checkout root, project-relative plan path, schedule and editable model settings.
-Preserve the owner's choices when refreshing it.
+Write or refresh `ORCHESTRATE.md` beside `plan.md`, even for inline plans.
+Make the entire file copyable.
+Supply the absolute checkout root, project-relative plan path, schedule and editable model settings.
+Preserve owner choices when refreshing.
 Writing or reading the prompt grants no permission to run it.
 
-Use the owner's explicit choices first, then applicable standing instructions.
-Authoring requires no provider lookup.
-Suggest editable settings from known T3 Code providers, leaving unknown values as clearly marked placeholders.
-Prefer a capable implementer, an independent reviewer and a lightweight coordinator.
-Suggest high effort for plan review, medium for implementation and its review, and low for coordination when offered.
-Suggest normal speed except for an optional fast coordinator.
-Include only supported options and never invent models or silently substitute settings.
-Before delegation, verify choices against `orchestrator_capabilities` and resolve missing or unavailable selections with the owner.
-Fill and confirm missing settings for the requested roles before launch.
+### Roles and settings
 
-Keep the plan reviewer separate from the orchestration prompt.
-The orchestrator setting tells the owner which model to start the thread with.
-For each review, preserve the owner's continuity choice and any explicit request for a dedicated reviewer thread.
-Otherwise use continuous review for plan and implementation `$co-review` assignments and a fresh subagent each round for coordinator-managed checkpoints.
-For each continuous `$co-review`, include “create and reuse one dedicated T3 reviewer thread for this assignment” in the review instructions without separate confirmation.
+Use explicit owner choices first, then applicable standing instructions.
+Authoring needs no provider lookup.
+Suggest only supported settings from known T3 Code providers and mark unknowns as placeholders.
+Never invent models or silently substitute settings.
 
-Use one reusable assignment for sessions with the same instructions and label any variants with the sessions they cover.
-The editable template proposes a per-session review inside that assignment.
-Keep its literal `$co-review` command, pinned workflow reference and resolved reviewer settings together inside the quote.
-Never add a second review stage for that assignment.
-For sessions without an embedded review, omit the quoted review instructions from “After implementation” through mutual agreement.
-For a review the owner assigns to the coordinator, put its coverage, reviewer settings, continuity and any explicit thread request outside the quote as a separate checkpoint.
-Keep distinct integration checkpoints even when individual assignments also include reviews.
-Omit all implementation reviewer instructions and settings when reviews are disabled.
+| Role | Editable suggestion where supported |
+| --- | --- |
+| Plan reviewer, outside the orchestration prompt | Independent reviewer, high effort |
+| Implementer | Capable model, medium effort |
+| Implementation reviewer | Independent reviewer, medium effort |
+| Orchestrator, the model for starting the thread | Lightweight model, low effort |
 
-Default to sequential execution in dependency order.
-Name parallel groups only when the plan shows independent work with no conflicting files or shared resources.
+Suggest normal speed, with fast optional for the coordinator.
+Before delegation, verify requested roles against `orchestrator_capabilities`.
+Resolve missing or unavailable selections with the owner and confirm outstanding settings before launch.
+
+### Put review instructions with their owner
+
+Preserve the owner's continuity choice and any explicit dedicated thread request for each review.
+Default plan and implementation `$co-review` to continuous and coordinator checkpoints to fresh subagents each round.
+For each continuous `$co-review`, include “create and reuse one dedicated T3 reviewer thread for this assignment” without separate confirmation.
+
+- **Embedded review** is the template proposal per session.
+  Keep the literal `$co-review`, pinned workflow reference and resolved reviewer settings together inside the assignment quote.
+  Never add a duplicate stage.
+  For sessions without this review, remove the quoted lines from “After implementation” through mutual agreement.
+- **Coordinator review** belongs outside the quote as a distinct checkpoint with coverage, settings, continuity and any explicit thread request.
+  Preserve separate integration checkpoints even when individual assignments include reviews.
+- **Reviews disabled.** Omit all implementation reviewer instructions and settings.
+
+### Schedule and template
+
+Reuse one assignment for sessions with identical instructions and label variants by session.
+Default to sequential dependency order.
+Name parallel groups only for independent work without conflicting files or shared resources.
 Keep checkpoints explicit and serialize shared plan updates and commits.
 
 Keep the first line and all applicable literal skill commands intact in the file and the launch message.
@@ -72,7 +82,7 @@ After each completed step, have the assigned implementer commit only that step's
 Do not push.
 ```
 
-## Respond after authoring
+## 2. Offer the handoff
 
 Give the following response in the owner's language.
 Link the actual plan and prompt files.
@@ -87,31 +97,33 @@ Wait for the owner's choice.
 Both delegated actions require T3 Code.
 If the requested tools are unavailable, report the missing capability and leave the plan ready for handoff.
 
-## If the owner chooses plan review
+## 3. Follow the selected branch
 
-Apply the plan review mode above and pass it to co-review.
-Suggest a plan reviewer if none was selected and confirm missing reviewer settings together with any missing permission for local plan commits.
-With approval, commit only the authored plan files locally before review.
-Honor a no-commit choice throughout review.
-Read and follow [co-review on GitHub](https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md) with the agreed settings.
-Have the reviewer read the full plan, all sessions and the orchestration prompt.
-Check feasibility, implementation facts, dependencies, handoffs, acceptance criteria and coverage.
-Treat Section 5 non-goals and Section 6 decisions as settled, flagging contradictions or missing consequences.
-Keep the prompt aligned with any fixes before final agreement.
-After a successful review, commit agreed corrections separately if authorized.
-Do not push.
+### Plan review
+
+1. Pass the selected plan review mode to co-review.
+   Suggest a reviewer if needed and confirm missing reviewer settings together with any missing permission for local plan commits.
+   With approval, commit only authored plan files locally before review.
+   Honor a no-commit choice throughout.
+2. Follow [co-review on GitHub](https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md) with the agreed settings and pinned version.
+   Require the reviewer to read the entire plan, every session and the orchestration prompt.
+   Check feasibility, implementation facts, dependencies, handoffs, acceptance criteria and coverage.
+   Treat Section 5 non-goals and Section 6 decisions as settled, flagging contradictions or missing consequences.
+3. Align the prompt with fixes before final agreement.
+   After success commit agreed corrections separately if authorized.
+   Do not push.
 
 Report success and briefly list what changed, or say no changes were needed.
 Ask “Should I start a new thread to orchestrate this plan?
 You can also use the prompt in `ORCHESTRATE.md` to start it yourself.”
 
-## If the owner chooses a new T3 thread
+### New T3 thread
 
 Show the workspace, proposed model configurations for the requested roles, applicable reviewer continuity and schedule together.
 Specify one implementation subagent per session.
 Confirm only outstanding settings and permissions for the orchestration thread, coordinator-managed reviewer threads and local commits before starting.
 Update the prompt with the confirmed choices before committing or launching.
-If review was skipped, commit the plan locally before launch.
+If review was skipped, obtain any outstanding permission and commit the plan locally before launch.
 Use `t3_thread_launch` to create a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.
 Do not prepend an approval summary or reopen confirmed choices.
 Bind it to the same project and checkout, using `existing_worktree` with the absolute worktree root for a linked checkout.
