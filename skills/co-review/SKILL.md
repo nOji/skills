@@ -2,6 +2,10 @@
 name: co-review
 description: Request independent T3 Code review of a plan, diff or task output. Resolve findings with the reviewer until both agree on the final state.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Resolve an independent review

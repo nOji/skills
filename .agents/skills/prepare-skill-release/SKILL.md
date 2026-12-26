@@ -84,7 +84,24 @@ For exact-copy packages, any missing, extra or byte-different file, including a 
 For composed packages, formatting alone does not justify rewriting.
 Unrelated documentation and release invocation alone never justify rewriting.
 
-## 4. Generate
+## 4. Version each skill independently
+
+Compare each intended standalone package with its last released version in Git, including changes inherited from shared modules, invocation policy and bundled resources.
+Use the latest committed distribution as the baseline when releases are untagged.
+Start new and previously unversioned skills at `"1.0.0"`.
+For versioned skills, choose one bump for the highest impact across all changes since that baseline.
+
+- Default to **minor** for new capabilities or compatible workflow changes.
+- Use **patch** for fixes or clarifications that preserve the intended workflow.
+- Use **major** for incompatible changes to invocation, requirements or expected results.
+
+Keep the released version for unchanged skills, formatting or attribution edits alone, and equivalent regeneration, even when a file needs recopying.
+Derive the target from the baseline each time so repeated preparation of the same changes never compounds bumps.
+Write the target as a quoted semantic version in the canonical definition's `metadata.version` before copying or composing.
+Treat differences in frontmatter values as drift and preserve all canonical metadata in the output.
+Do not modify other canonical content during preparation without separate authorization.
+
+## 5. Generate
 
 Apply the exact-copy or composition rules above under each affected canonical name.
 Use existing output for continuity only in composed packages, with canonical sources authoritative.
@@ -92,13 +109,13 @@ Preserve command examples, permissions, prompt boundaries, ownership and complet
 Keep only the files specified by each package's composition.
 Remove stale outputs, redundant modules, source commentary, temporary files and symlinks after confirming ownership through Git status and history.
 Preserve unrelated work.
-Do not modify canonical sources during preparation without separate authorization.
 
-## 5. Validate and report
+## 6. Validate and report
 
 For **every** package, including unchanged ones, copy just its directory to a clean temporary location outside the checkout without following symlinks.
 Assess that copy with no repository files, sibling skills or globally installed skills assumed.
 Check identity, exact companion copies, module completeness and uniqueness, local links and anchors.
+Verify that each package's metadata matches its definition and report each initial version or version change with its reason.
 For composed packages verify that delegation stops if the required T3 tools are unavailable.
 Reject symlinks and local package references escaping the directory.
 Check declared remote workflow links separately from packaged files.

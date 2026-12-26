@@ -2,6 +2,10 @@
 name: co-implement
 description: Supervise one T3 Code implementor when the user requests supervised implementation or invokes co-implement. Verify each revision through sign-off.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Supervise one implementation

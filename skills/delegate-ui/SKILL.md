@@ -2,6 +2,10 @@
 name: delegate-ui
 description: Delegate UI design and presentation in T3 Code when the user requests UI-only delegation or invokes delegate-ui. Keep feature logic and functional verification with the parent.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Implement the feature and delegate its UI

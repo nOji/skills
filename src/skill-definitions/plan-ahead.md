@@ -3,6 +3,10 @@ name: plan-ahead
 description: Write a self-contained, session-by-session plan under plans/ and an editable T3 Code orchestration prompt.
 compatibility: Plan authoring and manual execution are standalone. Delegated review and orchestration require T3 Code.
 disable-model-invocation: true
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Write an execution plan

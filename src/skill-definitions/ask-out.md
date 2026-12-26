@@ -3,6 +3,10 @@ name: ask-out
 description: Publish or manage a temporary questionnaire for an outside decision-maker, clarify answers and apply them in this conversation.
 disable-model-invocation: true
 compatibility: Requires Node.js 18.17+ and a host that permits local processes. Public links use cloudflared. T3 notifications are optional.
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Ask Out

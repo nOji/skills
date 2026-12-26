@@ -2,6 +2,10 @@
 name: orchestrate
 description: Coordinate a task series in T3 Code with an approved schedule, optional parallel work, opt-in reviews and authorized commits.
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
+metadata:
+  author: Nojan Arman
+  github: https://github.com/nOji
+  version: "1.0.0"
 ---
 
 # Coordinate a task series
