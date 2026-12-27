@@ -134,7 +134,7 @@ Run `node scripts/ask.mjs validate` with each bundled JSON example from the isol
 This check must not create sessions, start servers, download software or send notifications.
 
 For skills that delegate directly, check T3 discovery, parent and child instruction placement, explicit provider and model selections plus supported effort and speed without default recommendations, reuse of approved choices and nested propagation.
-For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both session modes where supported and explicit handling of host restrictions.
+For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both continuity modes and follow-ups to the same `childThreadId`.
 Check each definition's own invariants, including these current examples:
 
 - `co-implement` requires explicit activation, parent authorship and mutual agreement with one persistent collaborator.

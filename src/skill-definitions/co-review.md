@@ -5,7 +5,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "1.0.1"
+  version: "2.0.0"
 ---
 
 # Resolve an independent review
@@ -20,8 +20,7 @@ Discover reviewers through the [child runtime](#child-runtime).
 Apply [review continuity](#review-continuity) silently and resolve only missing settings under the [delegation rules](#delegation-rules).
 When delegated, honor approved orchestration decisions and return missing choices to the coordinator.
 
-For continuous review, explicit or default, the invocation authorizes one dedicated top-level T3 reviewer thread.
-Launch it in round one without asking again and reuse it for every recheck, including inside an approved implementation assignment.
+For continuous review, explicit or default, launch one reviewer in round one and [keep the same child](#keep-the-same-child) for every recheck, including inside an approved implementation assignment.
 
 ## 2. Prepare each round
 
@@ -31,7 +30,7 @@ Leave code inspection until dispatch so your conclusions cannot seed the review.
 
 Record ownership and the pre-review baseline.
 Build the [review brief](#review-brief) with the user's instructions, any original implementor report and all applicable checks.
-Include your [invoking thread](#invoking-thread) link and reading range on every launch and follow-up, whichever session type you use.
+Include your [invoking thread](#invoking-thread) link and reading range on every launch and follow-up.
 Dispatch one reviewer in normal mode with explicit no-repair instructions.
 
 ## 3. Review in parallel

@@ -129,7 +129,7 @@ Fix it and add a regression test.
 Ask a follow-up like “What about multiline addresses?” and the same pair investigates.
 Your agent briefly explains what the collaboration changed or confirmed.
 Say “stop co-implementing” to continue solo.
-Invoke the skill again in this conversation to resume the same T3 thread, or ask for a fresh one.
+Invoke the skill again in this conversation to resume with the same collaborator, or ask for a fresh one.
 
 ## delegate-ui
 
@@ -178,7 +178,7 @@ Here’s how a retry bug might come up in review.
 <details>
 <summary>Choosing a reviewer for follow-up rounds</summary>
 
-By default, `$co-review` asks your agent to open one dedicated T3 reviewer thread and reuse it through all fixes without asking for separate permission.
+By default, `$co-review` keeps one reviewer subagent through all fixes.
 Add “use a fresh reviewer each round” to start a new subagent with the original brief, prior findings and responses each time.
 In both modes, your agent shares its thread link and tells the reviewer which exchanges to read for context.
 

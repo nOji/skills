@@ -19,7 +19,7 @@ Catalog access and authentication cannot establish execution quota or model acce
 
 ## 2. Preserve normal capabilities
 
-- **Access.** Carry authorized full host access through every round and nested review without asking again, including access to local services, Docker and networking.
+- **Access.** Let children inherit the parent's access through every round and nested review without asking again, including access to local services, Docker and networking.
   Honor user restrictions and enforced host or organization policy.
 - **Checkout.** Resolve the task directory before dispatch.
   Use the parent's checkout unless the user assigned another.
@@ -32,8 +32,26 @@ Catalog access and authentication cannot establish execution quota or model acce
 
 ## 3. Minimal prompts and explicit skills
 
+### Opening brief
+
+T3 starts each child without your conversation and labels your messages as sent by an agent, not the user.
+A child may therefore question the assignment or its own selection unless the first message settles both.
+Include these facts in every new child's first message, stated truthfully.
+Keep a leading skill command or approved template intact and add only the facts it lacks after it.
+
+- **Source.** The user requested this work, with your thread ID and verbatim link so the child can confirm it through `t3_thread_read`.
+  Name the approved plan or standing instruction instead when that is the actual source.
+- **Selection.** The child's own provider, model and effort, chosen by that source to do this work itself.
+- **Assignment.** A concrete task, its scope and the expected result.
+- **Continuity.** For a continuous role, that your follow-ups in this thread continue the same assignment.
+- **Delegation.** Whether the child may dispatch children of its own.
+  For an embedded workflow, say that the user authorizes the delegation it requires and forward any settings already chosen.
+  The child selects the rest under these rules.
+
+### Prompt contents
+
 Send prompts directly without prompt files.
-Include the task, named task documents and only missing context such as scope, reviewer assignment, approved settings, access, ownership and coordination limits.
+Beyond the opening brief, include named task documents and only missing context such as approved settings, ownership and coordination limits.
 Request extra report fields only when needed and otherwise absent.
 Rely on normal discovery of base prompts, global and project instructions and conventions.
 Omit copies, summaries and reminders unless explicitly requested.
@@ -50,8 +68,7 @@ The implementor owns discovery, loading, reviewer settings, launches, recovery a
   Parent visibility or a file on disk alone proves too little.
   Report loading failures and use an alternative only where the workflow authorizes one.
   Never install, enable or disguise an unavailable skill.
-- Forward review mode, reviewer settings, access and thread authorization within the assignment's scope.
-  Preserve authorization for one continuous `co-review` thread.
+- Forward review mode and reviewer settings within the assignment's scope.
   Invocation alone grants no other permissions.
 
 ## 4. Run records and ownership

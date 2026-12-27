@@ -28,15 +28,15 @@ Resolve missing or unavailable selections with the owner and confirm outstanding
 
 ### Put review instructions with their owner
 
-Preserve the owner's continuity choice and any explicit dedicated thread request for each review.
+Preserve the owner's continuity choice for each review.
 Default plan and implementation `$co-review` to continuous and coordinator checkpoints to fresh subagents each round.
-For each continuous `$co-review`, include “create and reuse one dedicated T3 reviewer thread for this assignment” without separate confirmation.
+For each continuous `$co-review`, include “launch one reviewer subagent and keep that same subagent for every recheck” without separate confirmation.
 
 - **Embedded review** is the template proposal per session.
   Keep the literal `$co-review`, pinned workflow reference and resolved reviewer settings together inside the assignment quote.
   Never add a duplicate stage.
   For sessions without this review, remove the quoted lines from “After implementation” through mutual agreement.
-- **Coordinator review** belongs outside the quote as a distinct checkpoint with coverage, settings, continuity and any explicit thread request.
+- **Coordinator review** belongs outside the quote as a distinct checkpoint with coverage, settings and continuity.
   Preserve separate integration checkpoints even when individual assignments include reviews.
 - **Reviews disabled.** Omit all implementation reviewer instructions and settings.
 
@@ -68,12 +68,12 @@ Resolve nOji/skills main once and substitute that SHA for refs/heads/main in eve
 Read and follow https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/orchestrate/SKILL.md before dispatch.
 If the plan is uncommitted, have the first implementer commit only the plan before implementation.
 
-For each session, send its entire quoted assignment in the initial dispatch, stripping quote markers, substituting current paths after moves and adding only necessary coordination constraints.
+For each session, send its entire quoted assignment in the initial dispatch, stripping quote markers, substituting current paths after moves and adding only missing opening brief facts and necessary coordination constraints.
 Wait for the assignment's final report without managing its internal steps.
 > In {workspace}, implement only {session file or inline section} of {plan path}.
 > After implementation and verification, follow these instructions before reporting completion.
 > $co-review this session in {workspace} with <provider, model, reasoning, speed and continuity>.
-> <Insert the dedicated thread request above for continuous review or omit this line for fresh reviewers.>
+> <Insert the same-reviewer request above for continuous review or omit this line for fresh reviewers.>
 > Read https://raw.githubusercontent.com/nOji/skills/refs/heads/main/skills/co-review/SKILL.md and follow it.
 > Keep reviewers in this checkout, pass them its absolute path and resolve findings through mutual agreement.
 > Report changed files and checks, then wait for your commit turn.
@@ -121,7 +121,7 @@ You can also use the prompt in `ORCHESTRATE.md` to start it yourself.”
 
 Show the workspace, proposed model configurations for the requested roles, applicable reviewer continuity and schedule together.
 Specify one implementation subagent per session.
-Confirm only outstanding settings and permissions for the orchestration thread, coordinator-managed reviewer threads and local commits before starting.
+Confirm only outstanding settings and permissions for the orchestration thread and local commits before starting.
 Update the prompt with the confirmed choices before committing or launching.
 If review was skipped, obtain any outstanding permission and commit the plan locally before launch.
 Use `t3_thread_launch` to create a new top-level thread with the selected orchestrator model and options, passing the completed prompt verbatim as its first message, starting with `$orchestrate`.

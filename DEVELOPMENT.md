@@ -8,7 +8,7 @@ The source inventory determines the full public skill set.
 
 | Source | Purpose |
 | --- | --- |
-| `src/child-runtime.md` | T3 provider discovery, subagents and continuous threads |
+| `src/child-runtime.md` | T3 provider discovery, subagent rounds and continuity |
 | `src/delegation.md` | Selection, access, prompts, ownership and recovery |
 | `src/review-protocol.md` | Review evidence, continuity and completion |
 | `src/skill-resources/<name>/` | Resources copied into the corresponding package |

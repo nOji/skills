@@ -6,7 +6,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # Co-implement across turns
@@ -17,8 +17,7 @@ You alone implement and fix the work.
 One collaborator investigates with you and reviews your output.
 
 At first dispatch, whether for investigation or review, use the [child runtime](#child-runtime) and [delegation rules](#delegation-rules) for selection, access, prompts and recovery.
-Use a [dedicated thread](#dedicated-top-level-threads) the user designates or launch one, then reuse it for every phase and turn.
-Verify a designated thread's identity, settings and checkout before use.
+Launch the collaborator as one [subagent](#subagents) and [keep the same child](#keep-the-same-child) for every phase and turn.
 Instruct the collaborator to investigate and review only, with no edits, staging, commits or further delegation.
 
 ## 1. Route each user message
@@ -50,7 +49,7 @@ Record your conclusions and evidence before waiting, yielding or reading the oth
 Compare both completed assessments against the user's intent.
 
 Proceed immediately if you agree on the material conclusions and approach.
-Otherwise exchange evidence and counterarguments in the same thread until you resolve the differences.
+Otherwise exchange evidence and counterarguments with the same child until you resolve the differences.
 Leave minor preferences to the author.
 If evidence cannot resolve a consequential disagreement, present both positions and ask the user to decide before proceeding.
 For an answer with no separate deliverable, skip to [reporting](#reporting).
@@ -79,14 +78,13 @@ Follow the user's commit-message convention and commit only when authorized.
 
 ## Session control
 
-Keep the active or stopped state, thread ID and link, approved settings, current run, decisions and open findings through compaction.
+Keep the active or stopped state, `childThreadId` and link, approved settings, current run, decisions and open findings through compaction.
 Recover them from this conversation's T3 records when needed.
 A runtime wake-up continues its recorded run.
 Finishing a task leaves the collaborator available for the next user turn.
 
-- **Stop.** Disable the mode immediately, interrupt only the collaborator's owned active run, then settle the thread and retain its identity.
+- **Stop.** Disable the mode immediately, cancel only the collaborator's active round and retain its `childThreadId`.
   Preserve completed work and finish outstanding tasks independently unless cancelled.
-- **Resume.** Reuse the recorded thread even after a stop.
-  Unsettle it if needed and supply relevant changes since the last exchange.
-  Start a replacement only on an explicit request for a fresh thread.
-- **Failure.** If supported recovery fails, preserve progress, report the blocker and wait for the user's choice before replacing the thread, changing providers or continuing alone.
+- **Resume.** Continue the recorded child even after a stop, supplying relevant changes since the last exchange.
+  Start a replacement only on an explicit request for a fresh collaborator.
+- **Failure.** If supported recovery fails, preserve progress, report the blocker and wait for the user's choice before replacing the collaborator, changing providers or continuing alone.

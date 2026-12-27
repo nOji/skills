@@ -5,7 +5,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "1.0.1"
+  version: "2.0.0"
 ---
 
 # Coordinate a task series
@@ -30,7 +30,6 @@ Discuss or inspect memory settings only on request or to diagnose a specific lau
 
 - **Assignment.** Plan one implementation subagent per task via `delegate_task` after approval.
   Resume it for all corrections, tracking and finalization.
-  Never create or request a top-level implementation thread.
 - **Step.** Group each task with its assigned coordinator reviews.
   Tasks sharing a combined review form one step with a designated implementor as finalizer.
   Get explicit approval for which completions unlock later tasks inside that step.
@@ -64,7 +63,6 @@ Without a separate checkpoint, skip reviewer configuration and go straight from 
 Before confirmation, settle coverage (all, selected tasks or combined checkpoints) and reviewer settings.
 Allow per-task reviewers without assuming the implementor's model or widening coverage.
 Apply [review continuity](#review-continuity) silently, defaulting to fresh subagents.
-Check host restrictions and any needed thread permission under the [child runtime](#child-runtime).
 Designate one author session for combined responses and cross-task fixes.
 An explicit integration checkpoint may follow internally reviewed assignments.
 
@@ -81,7 +79,7 @@ Omit headings, task tables, narration, repeated settings and unrequested configu
 - 🔍 **Coordinator review:** OFF
 - 🔀 **Schedule / stop:** <dependency order or parallel groups> · <stopping boundary>
 - 💾 **Commit:** each completed step · no pushes
-- 🔓 **Access:** <full host or requested restrictions>
+- 🔓 **Access:** <inherited mode or requested restrictions>
 - ⏳ **Wait / reads:** any round completion · quiet otherwise · plan/session documents + final reports
 
 Approve this run and per-step local commits?
@@ -89,8 +87,7 @@ Approve this run and per-step local commits?
 Use actual run settings.
 Show only reviews assigned directly to you in Coordinator review.
 Leave it OFF for an implementation prompt with embedded review instructions alone.
-When enabled, include coverage, reviewer settings, continuity and any dedicated reviewer thread there.
-Include any missing reviewer thread request in the confirmation question.
+When enabled, include coverage, reviewer settings and continuity there.
 
 Adapt the Commit field and question to an explicit commit-policy override.
 Keep complete task names, per-task overrides, grouped-step finalizers, and shared-resource constraints in the orchestration record.
@@ -113,7 +110,7 @@ Reserve `reviewing` and `fixing` for checkpoints you coordinate.
 ### Dispatch ready work
 
 Capture ownership baselines before launches, using one initial batch boundary with distinct ownership records for simultaneous tasks.
-Use the approved assignment template verbatim when supplied, filling its placeholders and adding only required coordination constraints.
+Use the approved assignment template verbatim when supplied, filling its placeholders and adding only missing [opening brief](#opening-brief) facts and required coordination constraints.
 Otherwise give the task document, assigned session and only missing execution context.
 Do not restate plan instructions or describe other sessions.
 For concurrent work include:

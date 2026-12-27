@@ -6,7 +6,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # Co-implement across turns
@@ -17,8 +17,7 @@ You alone implement and fix the work.
 One collaborator investigates with you and reviews your output.
 
 At first dispatch, whether for investigation or review, use the [child runtime](#child-runtime) and [delegation rules](#delegation-rules) for selection, access, prompts and recovery.
-Use a [dedicated thread](#dedicated-top-level-threads) the user designates or launch one, then reuse it for every phase and turn.
-Verify a designated thread's identity, settings and checkout before use.
+Launch the collaborator as one [subagent](#subagents) and [keep the same child](#keep-the-same-child) for every phase and turn.
 Instruct the collaborator to investigate and review only, with no edits, staging, commits or further delegation.
 
 ## Child runtime
@@ -26,101 +25,65 @@ Instruct the collaborator to investigate and review only, with no edits, staging
 Use T3 Code for every dispatch, continuation and nested review.
 
 1. **Discover.** Find and call `orchestrator_capabilities` before selecting agents, checking deferred and namespaced tools too.
-   Reuse the result and offer only listed provider instances, models, options and runtime modes available for the role.
+   Reuse the result and offer only listed provider instances, models and options available for the role.
    If discovery fails or required tools are missing, stop before dispatch and report the blocker.
-2. **Check access.** Request `runtimeMode: "full-access"` only when listed, authorized and within the parent's permissions.
-   Announce any narrower mode before launch.
+2. **Inherit access.** Omit `runtimeMode` so each child runs with its parent's access.
+   Set a narrower mode only when the user asks for one.
 3. **Record.** Give each launch or continuation a unique `clientRequestId` and reuse that ID for retries of that request.
    Keep T3 run records without exporting conversations or creating local run directories.
    Wait for all pending work before reporting completion.
 
-### Choose the session before launch
+### Keep the same child
 
-Check host instructions and tool support for the entire assignment, including follow-ups.
+By invoking a workflow with a continuous role, the user asks you to keep working with that same child, including after its run finishes.
+This is the case T3's instructions reserve for `t3_thread_send`.
+T3's default of a new delegate for rechecks applies only to the fresh reviews below.
 
-| Assignment | Session | Rechecks and finalization |
-| --- | --- | --- |
-| Delegated implementation | [Subagent](#subagents) only | Resume the same child for corrections, tracking and finalization |
-| Fresh review | Review subagent | New subagent every round, without a mode question |
-| `co-implement` investigation and review | One dedicated top-level thread | Reuse across tasks and reactivation in this conversation |
-| Continuous `co-review` | One [dedicated top-level thread](#dedicated-top-level-threads) | Reuse from round one |
-| Other continuous review | Resumable review subagent unless a dedicated thread is explicitly requested | Keep the same reviewer |
-| `delegate-ui` | One dedicated top-level thread per assignment | Keep it through finalization |
+| Role | Child |
+| --- | --- |
+| Implementor | One per assignment, kept through corrections, tracking and finalization |
+| `co-implement` collaborator | One per conversation, kept across tasks and reactivation |
+| Continuous reviewer | One per review, kept from round one through agreement |
+| `delegate-ui` worker | One per assignment, kept through finalization |
+| Fresh reviewer | A new child every round |
 
-If implementation follow-ups cannot resume the child, report the limitation before dispatch.
-Never request or create a top-level implementation thread.
-For other continuous reviews where child follow-ups are forbidden or lose context, resolve dedicated thread authorization before round one.
+These workflows name T3's `delegate_task` for every child, including one on your own provider and model.
+It is the T3 route that supports follow-ups after a child finishes, while some native subagents end after one reply.
 
-A top-level thread needs an explicit user request.
-Explicit `co-implement` supplies it for one collaborator and continuous `co-review` for one reviewer.
-Generic delegation alone cannot authorize a new thread.
-Reuse authorization from the prompt, applicable global instructions or approved plan.
-Ask only for permission missing on the chosen route, alongside other choices or run approval.
-If the route cannot run, explain the restriction and obtain a supported choice before dispatch.
-Never silently switch continuity or replace the author.
+When you are a subagent yourself, a workflow included in your assignment is the instruction to delegate that T3 requires.
+Dispatch and continue its children the same way.
 
 ### Subagents
 
-Choose one action for this round, then wait for its result.
+Choose one action for each round, then wait for its result.
 
-- **Launch.** Call `delegate_task` with a self-contained brief, selected provider instance, model and options in `target`, `mode: "async"` and `interactionMode: "default"`.
-   Use `role: "implementation"` or `role: "review"` as appropriate.
-   Record `childThreadId` and `taskId`.
-- **Resume.** For implementors and resumable reviewers, send only the follow-up to the finished `childThreadId` via `t3_thread_send` with `mode: "queue"` and no `freshContext`.
-   Record this round's new `taskId` and `runId`.
+- **Launch.** Call `delegate_task` with an [opening brief](#opening-brief), the selected provider instance, model and options in `target`, `mode: "async"` and `interactionMode: "default"`.
+  Use `role: "implementation"`, `"review"` or `"research"` as appropriate.
+  Record the `childThreadId`, which identifies the child for good, and this round's `taskId` and `childRunId`.
+- **Resume.** Send only the follow-up to the same `childThreadId` via `t3_thread_send` with `mode: "queue"` and no `freshContext`.
+  Record this round's new `taskId` and `runId`.
+  New IDs mark a new round of the same conversation.
 
-1. **Wait.** Follow the returned `next` without polling.
-   For a follow-up without `next`, use step 4 of [dedicated top-level threads](#dedicated-top-level-threads) with the original `childThreadId` as `threadId` and the new `runId`.
-2. **Verify completion.** After a completion wake-up or completed blocking wait, read `task_status` for this round's `taskId`.
-   For `working`, `waiting_for_children`, pending child runs or turns yielded for wake-up, keep waiting for host notifications on the same assignment without polling or sending follow-ups.
-   Handle actual questions and approvals separately.
-   Success requires `workState: "result_available"`, no pending child runs and a final assignment `summary`.
-   A failed task, provider error or missing summary at final completion is a process failure.
-
-Cancel only with `task_cancel` using the active round's `taskId`.
-
-### Dedicated top-level threads
-
-The parent manages the entire exchange by thread and run ID, separate from delegate task IDs.
-If you are a subagent launching a separate top-level thread, verify you can stay active until completion or deliver your eventual final report to your parent across wake-ups.
-If neither works, return an assignment blocker before launch.
-An interim yield cannot serve as your final report.
-
-Use `t3_thread_organize` with the explicit `threadId` of the worker you created.
-If snoozing or settling fails or is unavailable, continue without interrupting or relaunching the worker.
-
-1. **Lineage.** Get the parent's `currentThreadId` from `t3_thread_list` and its title from `t3_thread_read` metadata.
-   When supported, include `delegatedFrom: { environmentId, threadId, title }` at launch using the parent's `environmentId` from `t3_environment_read` and verified thread metadata.
-   Never guess missing lineage.
-2. **Launch.** Call `t3_thread_launch` with the brief in `message`, selected `modelSelection: { instanceId, model, options }`, authorized mode and `interactionMode: "default"`.
-   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker, `[CO-IMPLEMENT] <parent title>` for a new collaborator or `[REVIEW] <parent title>` for reviewers.
-   Append a short task label to distinguish parallel assignments, or use it in place of a missing parent title.
-   Set `generateTitle: false` to preserve the prefix.
-   When the task is in a linked worktree, including the parent's own, set `workspaceStrategy: { type: "existing_worktree", worktreePath: "<absolute worktree root>" }`.
-   Use the default `root` strategy only for the project checkout.
-   If T3 cannot bind the required worktree, stop before launch and report the mismatch.
-3. **Record and snooze.** Request `notifyOnCompletion: true` at launch when available.
-   This wake-up is best effort and covers only the first run.
-   Save the returned `threadId`, verbatim `link` and first `runId`.
-   Immediately after launch, use `action: "snooze"` with `snoozedUntil` set to an ISO 8601 UTC timestamp 24 hours ahead unless the user specifies another duration.
-   If a run ID is missing, recover it only from this request's metadata before waiting.
-4. **Wait.** After each launch or follow-up, use `t3_thread_wait` with that exact `threadId` and `runId`.
-   Set `untilDelegatedWorkSettled: true` to include the run's delegated and background tasks.
-   Never assume this also waits for separate top-level threads launched by that run.
-   On timeout with `next`, follow it and end the turn for the wake-up.
-   On timeout without `next`, repeat the blocking wait.
+1. **Wait.** Follow the returned `next`.
+   Without one, finish your own independent work, then end the turn and let the completion wake you.
+   If you must keep the turn open, call `t3_thread_wait` with the `childThreadId`, this round's run ID and `untilDelegatedWorkSettled: true`.
+   On timeout follow its `next`, or repeat the wait when there is none.
    Never poll or treat a timeout, question or approval request as completion.
-   If a worker you snoozed needs attention or fails, use `action: "unsnooze"` if still snoozed.
-5. **Read once.** Consume the final response once for the recorded `runId` or the wait's explicit `resultRun` for delegated or background work.
-   If needed, use `t3_thread_read` to retrieve that result by matching the run ID.
-   Ignore duplicate or stale wake-ups.
-   Use the thread's verbatim `link` when reporting it.
-6. **Continue or cancel.** For the next round send only the follow-up to the same idle top-level `threadId` using `t3_thread_send` with `mode: "queue"` and no `freshContext`.
-   If your follow-up wakes a snoozed worker, snooze it again unless the user intervened or the thread needs attention.
-   Record the returned `runId` and repeat the wait and result steps.
-   On cancellation, interrupt only the owned active run with `t3_thread_interrupt` by `threadId` and `runId`.
-7. **Settle.** Once the worker's final response is recorded and its role is complete, call `t3_thread_organize` with `action: "settle"` and its `threadId`.
-   Keep the thread open across rounds and while that worker has pending work, approvals, decisions, fixes or finalization.
+2. **Verify completion.** After each completion wake-up or completed wait, read `task_status` for this round's `taskId`.
+   For `working`, `waiting_for_children` or pending child runs, return to step 1 for the same round without sending a follow-up.
+   The round is settled at `workState: "result_available"` with no pending child runs.
+   A failed task, provider error or missing `summary` at that point is a process failure.
+3. **Check the answer.** T3 also marks refusals and clarification requests as completed.
+   For either, resume the same child with the user's decision that answers it, quoted and linked to its source.
+   Ask the user only when no existing decision covers it.
+   If the child still declines, report its stated reason as a blocker.
+   Handle any other incomplete result as the workflow directs.
+
+Cancel only with `task_cancel` using the active round's `taskId`, which also stops queued turns and the child's own delegates.
+When more work is authorized after a cancellation, resume the same child and confirm it still has its context.
+
+**Recover after compaction.** Find the `childThreadId` and its latest task and run IDs in this thread's activity through `t3_thread_read`, or list children with `t3_thread_list` and `includeSubagents: true`.
+Match the child by its recorded IDs and parent, never by title alone.
 
 ## 1. Route each user message
 
@@ -151,7 +114,7 @@ Record your conclusions and evidence before waiting, yielding or reading the oth
 Compare both completed assessments against the user's intent.
 
 Proceed immediately if you agree on the material conclusions and approach.
-Otherwise exchange evidence and counterarguments in the same thread until you resolve the differences.
+Otherwise exchange evidence and counterarguments with the same child until you resolve the differences.
 Leave minor preferences to the author.
 If evidence cannot resolve a consequential disagreement, present both positions and ask the user to decide before proceeding.
 For an answer with no separate deliverable, skip to [reporting](#reporting).
@@ -180,17 +143,16 @@ Follow the user's commit-message convention and commit only when authorized.
 
 ## Session control
 
-Keep the active or stopped state, thread ID and link, approved settings, current run, decisions and open findings through compaction.
+Keep the active or stopped state, `childThreadId` and link, approved settings, current run, decisions and open findings through compaction.
 Recover them from this conversation's T3 records when needed.
 A runtime wake-up continues its recorded run.
 Finishing a task leaves the collaborator available for the next user turn.
 
-- **Stop.** Disable the mode immediately, interrupt only the collaborator's owned active run, then settle the thread and retain its identity.
+- **Stop.** Disable the mode immediately, cancel only the collaborator's active round and retain its `childThreadId`.
   Preserve completed work and finish outstanding tasks independently unless cancelled.
-- **Resume.** Reuse the recorded thread even after a stop.
-  Unsettle it if needed and supply relevant changes since the last exchange.
-  Start a replacement only on an explicit request for a fresh thread.
-- **Failure.** If supported recovery fails, preserve progress, report the blocker and wait for the user's choice before replacing the thread, changing providers or continuing alone.
+- **Resume.** Continue the recorded child even after a stop, supplying relevant changes since the last exchange.
+  Start a replacement only on an explicit request for a fresh collaborator.
+- **Failure.** If supported recovery fails, preserve progress, report the blocker and wait for the user's choice before replacing the collaborator, changing providers or continuing alone.
 
 ## Delegation rules
 
@@ -213,7 +175,7 @@ Catalog access and authentication cannot establish execution quota or model acce
 
 ### 2. Preserve normal capabilities
 
-- **Access.** Carry authorized full host access through every round and nested review without asking again, including access to local services, Docker and networking.
+- **Access.** Let children inherit the parent's access through every round and nested review without asking again, including access to local services, Docker and networking.
   Honor user restrictions and enforced host or organization policy.
 - **Checkout.** Resolve the task directory before dispatch.
   Use the parent's checkout unless the user assigned another.
@@ -226,8 +188,26 @@ Catalog access and authentication cannot establish execution quota or model acce
 
 ### 3. Minimal prompts and explicit skills
 
+#### Opening brief
+
+T3 starts each child without your conversation and labels your messages as sent by an agent, not the user.
+A child may therefore question the assignment or its own selection unless the first message settles both.
+Include these facts in every new child's first message, stated truthfully.
+Keep a leading skill command or approved template intact and add only the facts it lacks after it.
+
+- **Source.** The user requested this work, with your thread ID and verbatim link so the child can confirm it through `t3_thread_read`.
+  Name the approved plan or standing instruction instead when that is the actual source.
+- **Selection.** The child's own provider, model and effort, chosen by that source to do this work itself.
+- **Assignment.** A concrete task, its scope and the expected result.
+- **Continuity.** For a continuous role, that your follow-ups in this thread continue the same assignment.
+- **Delegation.** Whether the child may dispatch children of its own.
+  For an embedded workflow, say that the user authorizes the delegation it requires and forward any settings already chosen.
+  The child selects the rest under these rules.
+
+#### Prompt contents
+
 Send prompts directly without prompt files.
-Include the task, named task documents and only missing context such as scope, reviewer assignment, approved settings, access, ownership and coordination limits.
+Beyond the opening brief, include named task documents and only missing context such as approved settings, ownership and coordination limits.
 Request extra report fields only when needed and otherwise absent.
 Rely on normal discovery of base prompts, global and project instructions and conventions.
 Omit copies, summaries and reminders unless explicitly requested.
@@ -244,8 +224,7 @@ The implementor owns discovery, loading, reviewer settings, launches, recovery a
   Parent visibility or a file on disk alone proves too little.
   Report loading failures and use an alternative only where the workflow authorizes one.
   Never install, enable or disguise an unavailable skill.
-- Forward review mode, reviewer settings, access and thread authorization within the assignment's scope.
-  Preserve authorization for one continuous `co-review` thread.
+- Forward review mode and reviewer settings within the assignment's scope.
   Invocation alone grants no other permissions.
 
 ### 4. Run records and ownership
@@ -306,7 +285,7 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-For `co-implement`, keep the investigation and review in the same collaborator thread across turns.
+For `co-implement`, keep the same collaborator for investigation and review across turns.
 
 For each other review independently, use the current request, then the approved plan, then standing instructions.
 Apply any remaining default silently, even when asking about model settings.

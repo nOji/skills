@@ -19,7 +19,7 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-For `co-implement`, keep the investigation and review in the same collaborator thread across turns.
+For `co-implement`, keep the same collaborator for investigation and review across turns.
 
 For each other review independently, use the current request, then the approved plan, then standing instructions.
 Apply any remaining default silently, even when asking about model settings.

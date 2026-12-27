@@ -5,13 +5,13 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "1.0.1"
+  version: "1.1.0"
 ---
 
 # Implement the feature and delegate its UI
 
 You own delivery, feature logic, data and functional verification, including logic in shared UI files.
-One continuous UI worker owns presentation and visual decisions within the user's requirements.
+One UI worker, [kept as the same child](#keep-the-same-child) throughout, owns presentation and visual decisions within the user's requirements.
 
 ## 1. Select the worker
 
@@ -48,7 +48,7 @@ Adapt this template with actual contracts and task details:
 > Never invent substitute data or implement missing feature logic.
 > Remove completed placeholders and report unfinished UI work or unmet prerequisites.
 
-Retain the UI session ID.
+Retain the worker's `childThreadId`.
 Wait for the handoff round to finish before inspecting changes or editing handed-off regions.
 
 ## 4. Review functionality and iterate
@@ -65,7 +65,7 @@ Inspect visual output for required content, visibility, usability, functionality
 | Unauthorized logic change | Reconcile against the ownership baseline and preserve unrelated work |
 | Outstanding UI work | Return it to the worker, leaving aesthetics and visual remedies to them |
 
-Batch updated prerequisites and functional findings in one follow-up to the same session with unchanged settings.
+Batch updated prerequisites and functional findings in one follow-up to the same child with unchanged settings.
 For each point give evidence and expected behavior tied to functionality, a protected contract or an explicit requirement.
 Invite reasoned challenges to non-issues and scope creep.
 Repeat until all required states work with no placeholders or missing prerequisites.
