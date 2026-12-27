@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./docs/images/header.webp" width="100%" alt="A developer working with two coding agents, one planning tasks and the other reviewing changes.">
+  <img src="./docs/images/header.webp" width="100%" alt="myskills. A coral thread connects six scenes of weaverbirds working together.">
 </p>
 
 <h1 align="center">Agentic Coding Skills for T3 Code</h1>
@@ -41,7 +41,7 @@ In Claude Code, use a slash instead (`/co-review`).
 
 **Get the answer from the person who owns the decision.**
 
-![Share a questionnaire link, let a teammate decide and continue with their answer.](./docs/images/ask-out.webp)
+![ask-out. A weaverbird offers a choice card to a visiting bird, who picks an answer.](./docs/images/ask-out.webp)
 
 When a product question blocks work, give your teammate a temporary questionnaire they can answer without reading your chat.
 Your agent handles clarifications on the same link, brings the decision back to your conversation and continues the work you authorized.
@@ -69,7 +69,7 @@ Anyone with the link can respond, so share it only with the intended decision-ma
 
 **Start the next session without retelling the whole project.**
 
-![Turn an idea into a session plan so the next agent can resume where you left off.](./docs/images/plan-ahead.webp)
+![plan-ahead. A weaverbird marks the route to a future nest with pins.](./docs/images/plan-ahead.webp)
 
 Turn a feature idea into a plan with dependencies, decisions and checks for each session.
 Run each session yourself with the supplied prompt or hand off the full plan in T3 Code with an editable `ORCHESTRATE.md`.
@@ -94,7 +94,7 @@ plans/todo/contact-import/
 
 **Approve the schedule once, then let agents work through it.**
 
-![Approve the plan, run independent tasks in parallel and check the combined result.](./docs/images/orchestrate.webp)
+![orchestrate. One weaverbird coordinates three others working on separate nests.](./docs/images/orchestrate.webp)
 
 Give the coordinator a plan or an ordered task list.
 It proposes which tasks can run together, where to pause and when to commit locally.
@@ -113,7 +113,7 @@ before committing it locally. Do not push.
 
 **Keep one collaborator with you from the first question through the final review.**
 
-![Two agents investigate in parallel and compare findings, then one builds and both review the result.](./docs/images/co-implement.webp)
+![co-implement. One weaverbird stitches a nest while its partner examines the work.](./docs/images/co-implement.webp)
 
 Start with `$co-implement` so hosts that require explicit invocation load the skill.
 Your agent sends the task to a collaborator before starting its own investigation.
@@ -135,7 +135,7 @@ Invoke the skill again in this conversation to resume the same T3 thread, or ask
 
 **Give a designer room to explore while your agent owns the behavior.**
 
-![Your agent builds the logic, a second agent designs the interface and your agent tests the working app.](./docs/images/delegate-ui.webp)
+![delegate-ui. One weaverbird secures the frame while another adds felt petals.](./docs/images/delegate-ui.webp)
 
 Describe the experience you want.
 A second agent designs and builds the presentation while your agent connects real data, wires up actions and checks that the finished interface works.
@@ -156,7 +156,7 @@ the next error. Use our existing validation API.
 
 **Get a second opinion on a plan, a diff or a finished task.**
 
-![An independent reviewer flags a problem, the author verifies it and both agree on the fix.](./docs/images/co-review.webp)
+![co-review. Two weaverbirds inspect different parts of the same weave through magnifying glasses.](./docs/images/co-review.webp)
 
 Your agent and an independent reviewer check the same work in parallel using the same criteria.
 Your agent compares both sets of findings, checks each claim against the evidence and fixes confirmed issues.
