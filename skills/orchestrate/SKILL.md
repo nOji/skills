@@ -5,7 +5,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "1.0.0"
+  version: "1.0.1"
 ---
 
 # Coordinate a task series
@@ -39,8 +39,9 @@ Check host instructions and tool support for the entire assignment, including fo
 
 | Assignment | Session | Rechecks and finalization |
 | --- | --- | --- |
-| Implementation | [Subagent](#subagents) only | Resume the same child for corrections, tracking and finalization |
+| Delegated implementation | [Subagent](#subagents) only | Resume the same child for corrections, tracking and finalization |
 | Fresh review | Review subagent | New subagent every round, without a mode question |
+| `co-implement` investigation and review | One dedicated top-level thread | Reuse across tasks and reactivation in this conversation |
 | Continuous `co-review` | One [dedicated top-level thread](#dedicated-top-level-threads) | Reuse from round one |
 | Other continuous review | Resumable review subagent unless a dedicated thread is explicitly requested | Keep the same reviewer |
 | `delegate-ui` | One dedicated top-level thread per assignment | Keep it through finalization |
@@ -50,7 +51,7 @@ Never request or create a top-level implementation thread.
 For other continuous reviews where child follow-ups are forbidden or lose context, resolve dedicated thread authorization before round one.
 
 A top-level thread needs an explicit user request.
-Continuous `co-review` supplies it for its one reviewer.
+Explicit `co-implement` supplies it for one collaborator and continuous `co-review` for one reviewer.
 Generic delegation alone cannot authorize a new thread.
 Reuse authorization from the prompt, applicable global instructions or approved plan.
 Ask only for permission missing on the chosen route, alongside other choices or run approval.
@@ -91,7 +92,7 @@ If snoozing or settling fails or is unavailable, continue without interrupting o
    When supported, include `delegatedFrom: { environmentId, threadId, title }` at launch using the parent's `environmentId` from `t3_environment_read` and verified thread metadata.
    Never guess missing lineage.
 2. **Launch.** Call `t3_thread_launch` with the brief in `message`, selected `modelSelection: { instanceId, model, options }`, authorized mode and `interactionMode: "default"`.
-   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker or `[REVIEW] <parent title>` for reviewers.
+   Set `title` to `[UI DELEGATE] <parent title>` for the `delegate-ui` worker, `[CO-IMPLEMENT] <parent title>` for a new collaborator or `[REVIEW] <parent title>` for reviewers.
    Append a short task label to distinguish parallel assignments, or use it in place of a missing parent title.
    Set `generateTitle: false` to preserve the prefix.
    When the task is in a linked worktree, including the parent's own, set `workspaceStrategy: { type: "existing_worktree", worktreePath: "<absolute worktree root>" }`.
@@ -400,7 +401,7 @@ Choose the row for the workflow that owns this review, whether the subject is a 
 
 | Workflow | Author | Reviewer | Coordinator | Completion |
 | --- | --- | --- | --- | --- |
-| co-implement | Child implementor | Parent | Parent | Supervisor sign-off |
+| co-implement | Parent | Persistent collaborator | Parent | Mutual agreement |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
 | orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
 
@@ -415,9 +416,9 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-When the parent reviews, skip reviewer selection.
+For `co-implement`, keep the investigation and review in the same collaborator thread across turns.
 
-For each child review independently, use the current request, then the approved plan, then standing instructions.
+For each other review independently, use the current request, then the approved plan, then standing instructions.
 Apply any remaining default silently, even when asking about model settings.
 
 | Mode | Default for | What to dispatch |
@@ -538,7 +539,7 @@ Answer each finding regardless of severity:
 
 ### Mutual-agreement loop
 
-For `co-review` and orchestration reviews, track findings by stable ID in a compact ledger.
+Track findings by stable ID in a compact ledger.
 Retain unresolved arguments, evidence and agreed resolutions through compaction.
 
 1. **Open.** Mark findings `open` and return them to the author for verification and itemized responses.
@@ -552,15 +553,6 @@ Retain unresolved arguments, evidence and agreed resolutions through compaction.
    Rebuttals need explicit reviewer acceptance.
    Silence, lower severity or a general “no blockers” leaves items open.
    Every later edit to reviewed work requires review of the affected final state using the chosen continuity.
-
-### Supervisor sign-off
-
-For co-implement, independently verify the task-owned diff and completion claims.
-Return substantive defects and contestable choices to the same implementor and re-review until no blockers remain.
-
-Only this mode lets the supervisor fix obvious, uncontested mistakes directly.
-Verify and sign off if that resolves the last issue.
-Otherwise tell the implementor about those edits in the next round.
 
 ### Protect ownership during review
 
@@ -581,5 +573,6 @@ Continue autonomously while making progress.
 Escalate only missing requirements, scope or consequential product decisions, or disagreements evidence cannot settle.
 Present both positions and the open question, preserve sessions and leave the exchange unresolved.
 
-Report outcome, accepted fixes and rebuttals, checks performed, limitations and runtime final response references concisely.
-For mutual agreement include the final ledger and both participants' explicit dispositions.
+- For `co-implement`, follow its reporting instructions and keep the ledger internal unless requested.
+- For other workflows, report outcome, accepted fixes and rebuttals, checks performed, limitations and runtime final response references concisely.
+  Include the final ledger and both participants' explicit dispositions.

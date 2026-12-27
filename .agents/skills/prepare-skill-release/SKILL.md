@@ -59,7 +59,7 @@ Include transitive dependencies.
 | --- | --- |
 | Always | `SKILL.md` with valid matching frontmatter and complete definition, plus `src/explicit-only.openai.yaml` copied to `agents/openai.yaml` |
 | Delegates to agents in T3 Code or uses the shared delegation rules | Embed `src/child-runtime.md` and `src/delegation.md` in the entrypoint |
-| Uses shared review or either shared completion mode | Embed `src/review-protocol.md` and include its runtime and delegation dependencies |
+| Uses the shared review protocol | Embed `src/review-protocol.md` and include its runtime and delegation dependencies |
 | Uses independent review rules | Preserve those rules without adding shared review solely because review occurs |
 
 Embed each required module exactly once per entrypoint, preserving complete meaning, coherent headings and local anchors.
@@ -137,7 +137,8 @@ For skills that delegate directly, check T3 discovery, parent and child instruct
 For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both session modes where supported and explicit handling of host restrictions.
 Check each definition's own invariants, including these current examples:
 
-- `co-implement` retains parent supervisor sign-off.
+- `co-implement` requires explicit activation, parent authorship and mutual agreement with one persistent collaborator.
+  Trace dispatch before independent investigation, mechanical edits straight to review, answer-only turns, mid-task steering, stop and reuse after reactivation.
 - `co-review` requires mutual agreement on the final state.
 - `orchestrate` uses one implementation subagent per task through finalization, preserves approved parallel scheduling and serialized writes, and leaves technical judgment to participants.
   Trace a coordinator-managed review through relayed fixes and agreement before dependent steps.

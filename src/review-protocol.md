@@ -4,7 +4,7 @@ Choose the row for the workflow that owns this review, whether the subject is a 
 
 | Workflow | Author | Reviewer | Coordinator | Completion |
 | --- | --- | --- | --- | --- |
-| co-implement | Child implementor | Parent | Parent | Supervisor sign-off |
+| co-implement | Parent | Persistent collaborator | Parent | Mutual agreement |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
 | orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
 
@@ -19,9 +19,9 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-When the parent reviews, skip reviewer selection.
+For `co-implement`, keep the investigation and review in the same collaborator thread across turns.
 
-For each child review independently, use the current request, then the approved plan, then standing instructions.
+For each other review independently, use the current request, then the approved plan, then standing instructions.
 Apply any remaining default silently, even when asking about model settings.
 
 | Mode | Default for | What to dispatch |
@@ -142,7 +142,7 @@ Answer each finding regardless of severity:
 
 ## Mutual-agreement loop
 
-For `co-review` and orchestration reviews, track findings by stable ID in a compact ledger.
+Track findings by stable ID in a compact ledger.
 Retain unresolved arguments, evidence and agreed resolutions through compaction.
 
 1. **Open.** Mark findings `open` and return them to the author for verification and itemized responses.
@@ -156,15 +156,6 @@ Retain unresolved arguments, evidence and agreed resolutions through compaction.
    Rebuttals need explicit reviewer acceptance.
    Silence, lower severity or a general “no blockers” leaves items open.
    Every later edit to reviewed work requires review of the affected final state using the chosen continuity.
-
-## Supervisor sign-off
-
-For co-implement, independently verify the task-owned diff and completion claims.
-Return substantive defects and contestable choices to the same implementor and re-review until no blockers remain.
-
-Only this mode lets the supervisor fix obvious, uncontested mistakes directly.
-Verify and sign off if that resolves the last issue.
-Otherwise tell the implementor about those edits in the next round.
 
 ## Protect ownership during review
 
@@ -185,5 +176,6 @@ Continue autonomously while making progress.
 Escalate only missing requirements, scope or consequential product decisions, or disagreements evidence cannot settle.
 Present both positions and the open question, preserve sessions and leave the exchange unresolved.
 
-Report outcome, accepted fixes and rebuttals, checks performed, limitations and runtime final response references concisely.
-For mutual agreement include the final ledger and both participants' explicit dispositions.
+- For `co-implement`, follow its reporting instructions and keep the ledger internal unless requested.
+- For other workflows, report outcome, accepted fixes and rebuttals, checks performed, limitations and runtime final response references concisely.
+  Include the final ledger and both participants' explicit dispositions.

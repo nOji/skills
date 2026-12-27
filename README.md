@@ -29,7 +29,7 @@ npx skills@latest add nOji/skills
 | Get a decision from someone outside the chat | [`ask-out`](#ask-out) | No, notifications are optional |
 | Break a big feature into sessions I can resume | [`plan-ahead`](#plan-ahead) | Only for delegated review or orchestration |
 | Run a plan with several agents | [`orchestrate`](#orchestrate) | Yes |
-| Have one agent build and another check the work | [`co-implement`](#co-implement) | Yes |
+| Keep a second agent involved across turns | [`co-implement`](#co-implement) | Yes |
 | Give a second agent creative control over the UI | [`delegate-ui`](#delegate-ui) | Yes |
 | Get an independent review and resolve the findings | [`co-review`](#co-review) | Yes |
 
@@ -111,18 +111,25 @@ before committing it locally. Do not push.
 
 ## co-implement
 
-**Give one agent the task and keep your current agent as supervisor.**
+**Keep one collaborator with you from the first question through the final review.**
 
-![One agent builds, the supervisor spots a bug and the pair revises and verifies the work.](./docs/images/co-implement.webp)
+![Two agents investigate in parallel and compare findings, then one builds and both review the result.](./docs/images/co-implement.webp)
 
-Use this for a bounded change with a clear definition of done.
-The same implementer handles revisions, so you can specify the outcome once.
-Your agent checks the work independently and sends back concrete problems until it can sign off.
+Start with `$co-implement` so hosts that require explicit invocation load the skill.
+Your agent sends the task to a collaborator before starting its own investigation.
+They compare findings and debate decisions that would change the outcome.
+Your agent makes the edits, then both independently review the result until they agree.
+For an exact edit, they skip the investigation and go straight to the change and review.
 
 ```text
-$co-implement Build the CSV parser. Support quoted commas and report
-malformed rows with their line numbers. Include regression tests for both.
+$co-implement Find out why our CSV import splits quoted names.
+Fix it and add a regression test.
 ```
+
+Ask a follow-up like “What about multiline addresses?” and the same pair investigates.
+Your agent briefly explains what the collaboration changed or confirmed.
+Say “stop co-implementing” to continue solo.
+Invoke the skill again in this conversation to resume the same T3 thread, or ask for a fresh one.
 
 ## delegate-ui
 
