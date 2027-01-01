@@ -111,14 +111,15 @@ before committing it locally. Do not push.
 
 ## co-implement
 
-**Keep one collaborator with you from the first question through the final review.**
+**Investigate with a regular partner and get a fresh review after each fix.**
 
 ![co-implement. One weaverbird stitches a nest while its partner examines the work.](./docs/images/co-implement.webp)
 
 Start with `$co-implement` so hosts that require explicit invocation load the skill.
 Your agent sends the task to a collaborator before starting its own investigation.
 They compare findings and debate decisions that would change the outcome.
-Your agent makes the edits, then both independently review the result until they agree.
+Your agent makes the edits and checks the result alongside a fresh reviewer each round.
+Ask to keep the same reviewer to have your investigation partner handle every review round.
 For an exact edit, they skip the investigation and go straight to the change and review.
 
 ```text
@@ -178,8 +179,8 @@ Here’s how a retry bug might come up in review.
 <details>
 <summary>Choosing a reviewer for follow-up rounds</summary>
 
-By default, `$co-review` keeps one reviewer subagent through all fixes.
-Add “use a fresh reviewer each round” to start a new subagent with the original brief, prior findings and responses each time.
+By default, each review round starts with a fresh subagent that receives the original brief, prior findings, responses and fixes.
+Add “keep the same reviewer” to reuse one reviewer through all fixes.
 In both modes, your agent shares its thread link and tells the reviewer which exchanges to read for context.
 
 </details>

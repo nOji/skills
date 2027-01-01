@@ -137,7 +137,8 @@ For skills that delegate directly, check T3 discovery, parent and child instruct
 For workflows with child reviewers, check continuity selection before launch, forwarding to nested reviews, both continuity modes and follow-ups to the same `childThreadId`.
 Check each definition's own invariants, including these current examples:
 
-- `co-implement` requires explicit activation, parent authorship and mutual agreement with one persistent collaborator.
+- `co-implement` requires explicit activation, parent authorship and mutual agreement with the reviewer.
+  Verify that the investigation collaborator persists across turns and reviews use fresh subagents each round unless continuous review is explicit.
   Trace dispatch before independent investigation, mechanical edits straight to review, answer-only turns, mid-task steering, stop and reuse after reactivation.
 - `co-review` requires mutual agreement on the final state.
 - `orchestrate` uses one implementation subagent per task through finalization, preserves approved parallel scheduling and serialized writes, and leaves technical judgment to participants.

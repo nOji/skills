@@ -5,7 +5,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Resolve an independent review
@@ -19,8 +19,6 @@ You alone make fixes.
 Discover reviewers through the [child runtime](#child-runtime).
 Apply [review continuity](#review-continuity) silently and resolve only missing settings under the [delegation rules](#delegation-rules).
 When delegated, honor approved orchestration decisions and return missing choices to the coordinator.
-
-For continuous review, explicit or default, launch one reviewer in round one and [keep the same child](#keep-the-same-child) for every recheck, including inside an approved implementation assignment.
 
 ## 2. Prepare each round
 

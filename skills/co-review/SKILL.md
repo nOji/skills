@@ -5,7 +5,7 @@ compatibility: Requires T3 Code orchestration tools and a configured provider fo
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Resolve an independent review
@@ -31,12 +31,12 @@ Use T3 Code for every dispatch, continuation and nested review.
 
 By invoking a workflow with a continuous role, the user asks you to keep working with that same child, including after its run finishes.
 This is the case T3's instructions reserve for `t3_thread_send`.
-T3's default of a new delegate for rechecks applies only to the fresh reviews below.
+Use a new delegate each review round unless the user explicitly selects continuous review.
 
 | Role | Child |
 | --- | --- |
 | Implementor | One per assignment, kept through corrections, tracking and finalization |
-| `co-implement` collaborator | One per conversation, kept across tasks and reactivation |
+| `co-implement` collaborator | One per conversation for investigation and any explicitly continuous reviews |
 | Continuous reviewer | One per review, kept from round one through agreement |
 | `delegate-ui` worker | One per assignment, kept through finalization |
 | Fresh reviewer | A new child every round |
@@ -84,8 +84,6 @@ Match the child by its recorded IDs and parent, never by title alone.
 Discover reviewers through the [child runtime](#child-runtime).
 Apply [review continuity](#review-continuity) silently and resolve only missing settings under the [delegation rules](#delegation-rules).
 When delegated, honor approved orchestration decisions and return missing choices to the coordinator.
-
-For continuous review, explicit or default, launch one reviewer in round one and [keep the same child](#keep-the-same-child) for every recheck, including inside an approved implementation assignment.
 
 ## 2. Prepare each round
 
@@ -240,7 +238,7 @@ Choose the row for the workflow that owns this review, whether the subject is a 
 
 | Workflow | Author | Reviewer | Coordinator | Completion |
 | --- | --- | --- | --- | --- |
-| co-implement | Parent | Persistent collaborator | Parent | Mutual agreement |
+| co-implement | Parent | Fresh reviewer or explicitly retained collaborator | Parent | Mutual agreement |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
 | orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
 
@@ -255,17 +253,12 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-For `co-implement`, keep the same collaborator for investigation and review across turns.
 
-For each other review independently, use the current request, then the approved plan, then standing instructions.
-Apply any remaining default silently, even when asking about model settings.
+For each review, use the first explicit continuity choice in the current request, approved plan or standing instructions, in that order.
+Otherwise silently launch a fresh reviewer subagent every round, including rechecks.
+Apply this default to standalone and embedded reviews, coordinator checkpoints and `co-implement` reviews, even when asking about model settings.
 
-| Mode | Default for | What to dispatch |
-| --- | --- | --- |
-| Continuous | `co-review`, including embedded assignments | Resume the same reviewer for this assignment |
-| Fresh each round | Coordinator-managed checkpoints | New review subagent for every round including rechecks |
-
-Treat “keep the same reviewer” as continuous.
+For continuous review (“keep the same reviewer”), [keep the same child](#keep-the-same-child) from round one through agreement.
 Follow the [child runtime](#child-runtime) throughout without reconfirmation.
 Give each fresh reviewer the original brief, prior findings, current ledger, author responses, fixes since last round and unresolved objections.
 

@@ -1,12 +1,12 @@
 ---
 name: co-implement
-description: Work with one T3 collaborator across turns to investigate independently, settle decisions and review your changes together.
+description: Investigate with a T3 collaborator across turns, settle decisions and get independent review of your changes.
 disable-model-invocation: true
 compatibility: Requires T3 Code orchestration tools and a configured provider for each delegated role.
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "3.0.0"
+  version: "3.1.0"
 ---
 
 # Co-implement across turns
@@ -14,11 +14,11 @@ metadata:
 Start only on explicit invocation or a direct request to co-implement.
 Apply this workflow from that message through every subsequent user turn in this conversation until the user stops it.
 You alone implement and fix the work.
-One collaborator investigates with you and reviews your output.
+Keep one investigation collaborator across turns.
 
 At first dispatch, whether for investigation or review, use the [child runtime](#child-runtime) and [delegation rules](#delegation-rules) for selection, access, prompts and recovery.
-Launch the collaborator as one [subagent](#subagents) and [keep the same child](#keep-the-same-child) for every phase and turn.
-Instruct the collaborator to investigate and review only, with no edits, staging, commits or further delegation.
+Use the same approved settings for reviewers unless the user specifies separate settings.
+Instruct all children to investigate or review only, with no edits, staging, commits or further delegation.
 
 ## Child runtime
 
@@ -37,12 +37,12 @@ Use T3 Code for every dispatch, continuation and nested review.
 
 By invoking a workflow with a continuous role, the user asks you to keep working with that same child, including after its run finishes.
 This is the case T3's instructions reserve for `t3_thread_send`.
-T3's default of a new delegate for rechecks applies only to the fresh reviews below.
+Use a new delegate each review round unless the user explicitly selects continuous review.
 
 | Role | Child |
 | --- | --- |
 | Implementor | One per assignment, kept through corrections, tracking and finalization |
-| `co-implement` collaborator | One per conversation, kept across tasks and reactivation |
+| `co-implement` collaborator | One per conversation for investigation and any explicitly continuous reviews |
 | Continuous reviewer | One per review, kept from round one through agreement |
 | `delegate-ui` worker | One per assignment, kept through finalization |
 | Fresh reviewer | A new child every round |
@@ -91,12 +91,11 @@ Match the child by its recorded IDs and parent, never by title alone.
 - **Simple conversation or status** needs only a direct response.
   A bare activation enables the mode for the next task.
 - **New instructions during work** update the current task.
-  If the collaborator has yet to start, route the updated task below.
-  Otherwise relay relevant changes immediately, steering an active run with `t3_thread_send` in `steer` mode or sending a follow-up when idle.
-  Track the returned run and verify the collaborator addressed the update.
+  If no child is active, route the updated task below.
+  Otherwise steer the active child immediately with `t3_thread_send` in `steer` mode.
+  Track the returned run and verify the child addressed the update.
   Revisit affected decisions and reviews, preserving unaffected work.
 - **An exact, mechanical change** with no meaningful choice of scope or method can go straight to implementation on any turn.
-  If no collaborator exists yet, launch it for review.
   Switch to joint investigation if a decision emerges.
 - **Everything else**, including substantive questions, planning and debugging, starts with parallel investigation.
   Take this route when uncertain.
@@ -106,6 +105,7 @@ Match the child by its recorded IDs and parent, never by title alone.
 **Dispatch before doing your own research, lookup or planning.**
 Do only the setup needed to dispatch.
 
+Launch the collaborator on first investigation and [keep the same child](#keep-the-same-child) for later investigations.
 Send the task, constraints, relevant decisions and source material.
 Ask the collaborator to independently investigate the same question and scope, report evidence and uncertainties, and recommend what to do and how.
 
@@ -126,7 +126,9 @@ Review each deliverable, including plans, prose and mechanical edits.
 Scope review to this turn's work, relevant dependencies and prior conclusions affected by the changes.
 
 1. Freeze the work under [review ownership](#protect-ownership-during-review).
-   Send the collaborator a [review brief](#review-brief) with the applicable checks and [invoking thread](#invoking-thread) reading range every round.
+   Apply [review continuity](#review-continuity) independently of investigation.
+   For explicit continuous review, use the investigation collaborator, launching it if needed.
+   Send each reviewer a [review brief](#review-brief) with the applicable checks and [invoking thread](#invoking-thread) reading range every round.
    Supply the instructions directly without naming or requiring another skill.
 2. Independently review the same baseline in parallel using the same [checks](#review-checks).
    Record findings, evidence and limits before waiting, yielding or reading the verdict.
@@ -143,15 +145,16 @@ Follow the user's commit-message convention and commit only when authorized.
 
 ## Session control
 
-Keep the active or stopped state, `childThreadId` and link, approved settings, current run, decisions and open findings through compaction.
+Keep the active or stopped state, each child’s `childThreadId`, role and link, approved settings, current run, decisions and open findings through compaction.
 Recover them from this conversation's T3 records when needed.
 A runtime wake-up continues its recorded run.
 Finishing a task leaves the collaborator available for the next user turn.
 
-- **Stop.** Disable the mode immediately, cancel only the collaborator's active round and retain its `childThreadId`.
+- **Stop.** Disable the mode immediately, cancel only the active investigation or review round and retain its `childThreadId`.
   Preserve completed work and finish outstanding tasks independently unless cancelled.
-- **Resume.** Continue the recorded child even after a stop, supplying relevant changes since the last exchange.
-  Start a replacement only on an explicit request for a fresh collaborator.
+- **Resume.** Resume interrupted work with its recorded child, supplying relevant changes since the last exchange.
+  Replace the investigation collaborator only on explicit request.
+  Apply review continuity to each new round.
 - **Failure.** If supported recovery fails, preserve progress, report the blocker and wait for the user's choice before replacing the collaborator, changing providers or continuing alone.
 
 ## Delegation rules
@@ -270,7 +273,7 @@ Choose the row for the workflow that owns this review, whether the subject is a 
 
 | Workflow | Author | Reviewer | Coordinator | Completion |
 | --- | --- | --- | --- | --- |
-| co-implement | Parent | Persistent collaborator | Parent | Mutual agreement |
+| co-implement | Parent | Fresh reviewer or explicitly retained collaborator | Parent | Mutual agreement |
 | co-review | Parent | Child reviewer | Parent | Mutual agreement |
 | orchestrate, coordinator-managed checkpoint | Implementation subagent | Independent reviewer | Orchestrator | Mutual agreement |
 
@@ -285,17 +288,12 @@ A separate coordinator faithfully relays reports and evidence, tracks resolution
 
 Keep the author throughout.
 Record the author's session ID and every reviewer session ID.
-For `co-implement`, keep the same collaborator for investigation and review across turns.
 
-For each other review independently, use the current request, then the approved plan, then standing instructions.
-Apply any remaining default silently, even when asking about model settings.
+For each review, use the first explicit continuity choice in the current request, approved plan or standing instructions, in that order.
+Otherwise silently launch a fresh reviewer subagent every round, including rechecks.
+Apply this default to standalone and embedded reviews, coordinator checkpoints and `co-implement` reviews, even when asking about model settings.
 
-| Mode | Default for | What to dispatch |
-| --- | --- | --- |
-| Continuous | `co-review`, including embedded assignments | Resume the same reviewer for this assignment |
-| Fresh each round | Coordinator-managed checkpoints | New review subagent for every round including rechecks |
-
-Treat “keep the same reviewer” as continuous.
+For continuous review (“keep the same reviewer”), [keep the same child](#keep-the-same-child) from round one through agreement.
 Follow the [child runtime](#child-runtime) throughout without reconfirmation.
 Give each fresh reviewer the original brief, prior findings, current ledger, author responses, fixes since last round and unresolved objections.
 

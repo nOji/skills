@@ -29,7 +29,7 @@ Resolve missing or unavailable selections with the owner and confirm outstanding
 ### Put review instructions with their owner
 
 Preserve the owner's continuity choice for each review.
-Default plan and implementation `$co-review` to continuous and coordinator checkpoints to fresh subagents each round.
+Default every review to a fresh subagent each round, including plan reviews, implementation reviews and coordinator checkpoints.
 For each continuous `$co-review`, include “launch one reviewer subagent and keep that same subagent for every recheck” without separate confirmation.
 
 - **Embedded review** is the template proposal per session.

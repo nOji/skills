@@ -15,12 +15,12 @@ Use T3 Code for every dispatch, continuation and nested review.
 
 By invoking a workflow with a continuous role, the user asks you to keep working with that same child, including after its run finishes.
 This is the case T3's instructions reserve for `t3_thread_send`.
-T3's default of a new delegate for rechecks applies only to the fresh reviews below.
+Use a new delegate each review round unless the user explicitly selects continuous review.
 
 | Role | Child |
 | --- | --- |
 | Implementor | One per assignment, kept through corrections, tracking and finalization |
-| `co-implement` collaborator | One per conversation, kept across tasks and reactivation |
+| `co-implement` collaborator | One per conversation for investigation and any explicitly continuous reviews |
 | Continuous reviewer | One per review, kept from round one through agreement |
 | `delegate-ui` worker | One per assignment, kept through finalization |
 | Fresh reviewer | A new child every round |

@@ -6,7 +6,7 @@ disable-model-invocation: true
 metadata:
   author: Nojan Arman
   github: https://github.com/nOji
-  version: "2.0.0"
+  version: "2.1.0"
 ---
 
 # Write an execution plan
